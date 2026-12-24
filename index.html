@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>職人眼鏡普通版系統管理 - artisan-erp v2（鎖定座標·植感科技）</title>
+  <style>
+    :root {
+      --paper: #f6f2ea;
+      --sage-soft: #e3ecd6;
+      --peach-soft: #f2dfd7;
+      --olive: #5e7826;
+      --olive-dark: #45591a;
+      --forest: #253316;
+      --muted: #5d6b4e;
+      --line: #8fa17c;
+      --line-light: #c8d3bc;
+      --panel: #fbf9f4;
+      --focus-amber: #e69b3c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PMingLiU", "MingLiU", "Microsoft JhengHei", sans-serif;
+      font-size: 12px;
+      color: var(--forest);
+      background:
+        radial-gradient(circle at 12% 14%, rgba(163, 189, 140, 0.35), transparent 40%),
+        radial-gradient(circle at 88% 82%, rgba(235, 198, 182, 0.38), transparent 44%),
+        linear-gradient(to right, rgba(94, 120, 38, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(94, 120, 38, 0.06) 1px, transparent 1px),
+        var(--paper);
+      background-size: 100% 100%, 100% 100%, 20px 20px, 20px 20px, auto;
+      min-width: 1140px;
+      overflow-x: auto;
+      user-select: none;
+    }
+    .sys-bar {
+      height: 24px; line-height: 22px; padding: 0 8px;
+      background: rgba(246, 242, 234, 0.94); border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .sys-badge {
+      width: 15px; height: 15px; display: inline-grid; place-items: center;
+      background: var(--olive); color: #fff; font-weight: 700; font-size: 10px; border-radius: 3px;
+    }
+    .menu-bar {
+      height: 24px; line-height: 22px; padding: 0 4px;
+      background: var(--sage-soft); border-bottom: 1px solid var(--line);
+      display: flex; gap: 2px; white-space: nowrap;
+    }
+    .menu-tab { padding: 0 8px; cursor: pointer; border-radius: 3px 3px 0 0; }
+    .menu-tab.active { background: linear-gradient(180deg, var(--olive), var(--olive-dark)); color: #fff; font-weight: 700; }
+    .fkey-bar {
+      height: 28px; padding: 2px 6px; background: rgba(251, 249, 244, 0.92);
+      border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .tech-btn {
+      height: 22px; padding: 0 8px; border: 1px solid var(--line); border-radius: 999px;
+      background: var(--panel); color: var(--forest); font-size: 11px; cursor: pointer;
+    }
+    .tech-btn.primary { background: linear-gradient(180deg, #6f8d2f, var(--olive-dark)); color: #fff; border-color: var(--olive-dark); }
+    .tech-inp {
+      height: 22px; border: 1px solid var(--line); border-radius: 6px;
+      background: #fff; color: var(--forest); padding: 0 6px; font-size: 11px;
+    }
+    .stage { padding: 8px; display: flex; gap: 8px; align-items: flex-start; }
+    .side-menu {
+      width: 245px; min-width: 245px; background: var(--panel); border: 1px solid var(--line);
+      border-radius: 8px; padding: 4px; max-height: calc(100vh - 104px); overflow-y: auto;
+      box-shadow: 0 8px 20px rgba(37, 51, 22, 0.08);
+    }
+    .side-menu.hidden { display: none; }
+    .side-item {
+      height: 22px; line-height: 20px; padding: 0 6px; border-radius: 4px;
+      cursor: pointer; display: flex; justify-content: space-between; white-space: nowrap;
+    }
+    .side-item:hover { background: var(--sage-soft); }
+    .side-item.active { background: linear-gradient(90deg, var(--olive), var(--olive-dark)); color: #fff; font-weight: 700; }
+    .erp-win {
+      width: 865px; min-width: 865px; background: var(--panel); border: 1px solid var(--line);
+      border-radius: 10px; box-shadow: 0 12px 28px rgba(37, 51, 22, 0.12); overflow: hidden;
+    }
+    .win-title {
+      height: 26px; padding: 0 10px;
+      background: linear-gradient(90deg, var(--olive-dark), var(--olive), #88a349);
+      color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: space-between;
+    }
+    .tool-strip {
+      height: 40px; padding: 3px 6px; background: linear-gradient(180deg, #f3f6ee, #e5ecdb);
+      border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 3px; white-space: nowrap;
+    }
+    .tbtn {
+      width: 44px; height: 32px; border: 1px solid var(--line); border-radius: 6px;
+      background: #fff; color: var(--forest); font-size: 10px; cursor: pointer;
+      display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .tbtn:hover { background: var(--sage-soft); border-color: var(--olive); }
+    .win-body { padding: 6px 8px; height: 520px; overflow: auto; background: #fff; display: flex; flex-direction: column; }
+    .tabs-bar { height: 24px; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+    .tab-btn {
+      height: 22px; padding: 0 10px; border: 1px solid var(--line-light); border-bottom: none;
+      border-radius: 6px 6px 0 0; background: var(--paper); color: var(--muted); font-size: 11px; cursor: pointer;
+    }
+    .tab-btn.active { background: #fff; color: var(--forest); border-color: var(--line); font-weight: 700; }
+
+    /* B.A 單筆查詢表單座標 */
+    .ba-stage {
+      flex: 1; background: var(--paper); border: 1px solid var(--line-light); border-radius: 6px;
+      display: grid; grid-template-columns: 280px 1fr; align-items: start; padding: 64px 0 20px;
+    }
+    .ba-left {
+      display: flex; justify-content: flex-end; align-items: center; gap: 4px;
+      padding-right: 18px; font-size: 12px; color: var(--olive-dark); font-weight: 700;
+    }
+    .ba-right { display: flex; flex-direction: column; gap: 7px; padding-left: 8px; }
+    .ba-row { display: flex; align-items: center; gap: 8px; height: 22px; }
+    .ba-lbl { width: 74px; text-align: right; color: var(--olive-dark); font-weight: 700; flex-shrink: 0; }
+    .ba-inp {
+      width: 245px; height: 22px; border: 1px solid var(--line); border-radius: 4px;
+      padding: 0 6px; font-size: 12px; background: #fff; color: var(--forest);
+    }
+    .ba-inp.mobile-hi { background: var(--focus-amber); color: #1b2210; font-weight: 700; border-color: #9e6216; }
+
+    /* A.B 快捷開單列 */
+    .ab-form {
+      border: 1px solid var(--line-light); background: var(--paper); border-radius: 6px;
+      padding: 8px; margin-bottom: 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    }
+    .ab-field { display: flex; align-items: center; gap: 4px; font-size: 11px; }
+    .ab-field label { width: 62px; text-align: right; color: var(--olive-dark); font-weight: 700; flex-shrink: 0; }
+    .ab-field input { flex: 1; min-width: 0; height: 21px; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font-size: 11px; background: #fff; }
+
+    table.locked-grid { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11px; }
+    table.locked-grid th, table.locked-grid td {
+      border: 1px solid var(--line-light); padding: 2px 5px; height: 21px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    table.locked-grid th { background: var(--sage-soft); color: var(--forest); text-align: left; position: sticky; top: 0; z-index: 2; }
+    table.locked-grid tr.sel td { background: linear-gradient(90deg, rgba(94,120,38,0.22), rgba(217,155,130,0.26)); font-weight: 700; }
+    .formula-strip {
+      border: 1px solid var(--line-light); background: var(--paper); border-radius: 6px;
+      padding: 4px 8px; margin: 4px 0; display: flex; justify-content: space-between; gap: 10px; font-size: 11px;
+    }
+    .val { color: #8b3a2b; font-weight: 700; }
+    .status-bar {
+      height: 26px; padding: 0 8px; background: var(--sage-soft); border-top: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; font-size: 11px;
+    }
+    .status-msg {
+      flex: 1; height: 19px; line-height: 17px; padding: 0 6px; margin-right: 6px;
+      background: #fff; border: 1px solid var(--line-light); border-radius: 4px; overflow: hidden; text-overflow: ellipsis;
+    }
+    .pos-pill { height: 19px; line-height: 17px; padding: 0 7px; background: #fff; border: 1px solid var(--line); border-radius: 4px; margin-left: 4px; }
+  </style>
+</head>
+<body>
+  <div class="sys-bar">
+    <span class="sys-badge">F</span>
+    <span>職人眼鏡普通版系統管理 - 民國日期型態 - 單店功能 - 公司代號：01 - 目前使用者：1234</span>
+  </div>
+  <div class="menu-bar" id="topMenuBar"></div>
+  <div class="fkey-bar">
+    <button class="tech-btn primary" onclick="openView('B_A')">B.A 客戶查詢</button>
+    <button class="tech-btn" onclick="openView('A_B')">F2 一般銷貨</button>
+    <button class="tech-btn" onclick="openView('A_D')">F5 取件餘款</button>
+    <button class="tech-btn" onclick="openView('B_D')">F9 日記表</button>
+    <button class="tech-btn" onclick="openView('B_E')">銷售業績</button>
+    <button class="tech-btn" onclick="openView('E_H')">E.H 品牌</button>
+    <button class="tech-btn" onclick="openView('E_J')">E.J 員工</button>
+    <button class="tech-btn" onclick="openView('E_M')">E.M 成本表</button>
+    <input id="kw" class="tech-inp" style="width:140px" placeholder="搜尋..." oninput="renderWin()" />
+    <button class="tech-btn" onclick="exportAll()">匯出JSON</button>
+    <label class="tech-btn" style="display:inline-flex;align-items:center;cursor:pointer;">匯入JSON<input type="file" accept=".json" style="display:none" onchange="importAll(event)"/></label>
+    <button class="tech-btn" onclick="resetSeedAll()">還原預設</button>
+    <button class="tech-btn" onclick="document.getElementById('sideMenu').classList.toggle('hidden')">選單</button>
+  </div>
+
+  <div class="stage">
+    <aside class="side-menu" id="sideMenu"></aside>
+    <section class="erp-win">
+      <div class="win-title">
+        <span id="winTitle"></span>
+        <span style="cursor:pointer" onclick="document.getElementById('sideMenu').classList.toggle('hidden')">▼</span>
+      </div>
+      <div class="tool-strip" id="toolStrip"></div>
+      <div class="win-body">
+        <div class="tabs-bar" id="tabsBar">
+          <button class="tab-btn active" id="tBrowse" onclick="setTab('browse')">瀏覽</button>
+          <button class="tab-btn" id="tDetail" onclick="setTab('detail')">詳細資料</button>
+          <button class="tab-btn" id="tDesc" onclick="setTab('desc')">說明</button>
+        </div>
+        <div id="pBrowse"></div>
+        <div id="pDetail" style="display:none;"></div>
+        <div id="pDesc" style="display:none;padding:10px;border:1px solid var(--line-light);background:var(--paper)">
+          單一儲存鍵：<code>optometry_erp_artisan_v2</code>（本機 localStorage 暫存，不接 Google 試算表；切換裝置或清快取前請先匯出 JSON）。
+        </div>
+      </div>
+      <div class="status-bar">
+        <div class="status-msg" id="statusMsg">已載入 artisan-erp v2（本機 localStorage）。</div>
+        <div style="display:flex;align-items:center">
+          <span class="pos-pill" id="posPill">位置：-1/0</span>
+          <button class="tech-btn" id="resetBtn" style="margin-left:4px" onclick="resetCurrentView()">重設</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DB_KEY = 'optometry_erp_artisan_v2';
+
+    const TOP_MENUS = [
+      ['A','A..資料維護管理'],['B','B..一般資料查詢'],['C','C..分析資料查詢'],
+      ['D','D..地址貼紙及簡訊'],['E','E..編參考表資料管理'],['F','F..盤點資料管理'],
+      ['G','G..系統資料管理'],['H','H..廠商訂單管理'],['L','L..網購訂單管理']
+    ];
+
+    const SUB_MENUS = {
+      B: [
+        ['B_A','A..客戶處方及交易查詢作業',true],['B_C','C..庫存明細查詢作業',true],
+        ['B_D','D..日記表查詢作業',true],['B_E','E..公司銷售業績查詢作業',true],
+        ['B_F','F..商品條碼追蹤查詢作業',true],['B_G','G..三聯單沖銷查詢作業',true],
+        ['B_H','H..調貨資料查詢作業',false],['B_I','I..未輸入公司調貨查詢',false],
+        ['B_J','J..進貨資料查詢作業',true],['B_K','K..零訂進貨資料查詢作業',true],
+        ['B_N','N..盤點損失資料查詢',false],['B_O','O..盤點盈餘資料查詢',false],
+        ['B_P','P..廠商寄賣銷貨查詢',false],['B_S','S..客戶銷貨寄庫未取',false],
+        ['B_T','T..三聯單缺單查詢作業',false],['B_U','U..未取件及未收款查詢',false],
+        ['B_V','V..耗損資料查詢作業',false],['B_W','W..雜項收支資料查詢',false],
+        ['B_Y','Y..貴賓卡回饋/抵扣查詢',false],['B_Z','Z..貴賓卡發卡查詢作業',false]
+      ],
+      A: [
+        ['A_A','A..進貨資料管理作業',true],['A_B','B..一般銷貨資料管理作業',true],
+        ['A_C','C..零售資料管理作業',true],['A_D','D..取件及餘款沖銷管理作業',true],
+        ['A_E','E..服務資料管理作業',true],['A_F','F..耗損資料管理作業',true],
+        ['A_Z','Z..客戶處方管理作業',true]
+      ],
+      E: [
+        ['E_A','A..公司資料設立作業',true],['E_B','B..商品內容片語設立',true],
+        ['E_C','C..一般使用片語設立',true],['E_F','F..自定條碼資料管理',true],
+        ['E_H','H..品牌設立作業',true],['E_J','J..員工資料設立作業',true],
+        ['E_M','M..成本資料表設立作業',true]
+      ],
+      C: [['C_A','A..服務資料統計查詢',false],['C_9','9..期間公司業績、毛利',false]],
+      D: [['D_A','A..客戶地址名條(交易)',false],['D_B','B..客戶地址名條(生日)',false]],
+      F: [['F_A','A..盤點資料管理（待補）',false]],
+      G: [['G_A','A..系統資料管理（待補）',false]],
+      H: [['H_A','A..廠商訂單管理（待補）',false]],
+      L: [['L_A','A..網購訂單管理（待補）',false]]
+    };
+
+    const SEED = {
+      company: [
+        ['01','職人眼鏡','職人眼鏡','✓','單店','職人眼鏡',''],
+        ['ZZZZ','在途','在途','','總公司','在途','']
+      ],
+      itemPhrase: [['B01','BWM1.67AS'],['MAFREL','MAFRELA'],['SUMMIT','SUMMIT'],['E01','集點卡']],
+      generalPhrase: [['壞掉','壞掉']],
+      customBarcode: [
+        ['鏡片(複數)','KOSSEI','A','01040712'],['鏡片(複數)','泰鑫','A','01041012'],
+        ['拋棄式(複數)','B&L','A','01041018'],['拋棄式(複數)','星歐','A','01050113']
+      ],
+      brands: [
+        ['2011','2011'],['3.D.B','3.D.B'],['3.MAN','3.MAN'],['5STREET','5STREET'],['7080','7080'],['720','720'],
+        ['A','INFINITI'],['A.TESTONI','A.TESTONI'],['B&L','B&L'],['C04','賓士'],['C13','瞳色'],['EYEVAN','EYEVAN'],
+        ['FILA','FILA'],['GUCCI','GUCCI'],['HORIEN','HORIEN'],['KOSSEI','KOSSEI'],['MONTBLANC','MONTBLANC'],
+        ['MORBI','MORBI'],['NEW BALANCE','NEW BALANCE'],['onirrai','鬼洗'],['PENTAX','PENTAX'],['piin','piin'],
+        ['RAY BAN','RAY BAN'],['ROYAL','ROYAL DENIS'],['SEIKO','SEIKO'],['STEPPER','STEPPER'],["STEPPERS","STEPPER'S"],
+        ['TISSOT','TISSOT'],['TOMFORD','TOMFORD'],['VERSACE','VERSACE'],['VISION','VISION'],['VISION POINT','VISION POINT'],
+        ['一極棒','一極棒'],['弘國','弘國'],['法拉蒂','法拉蒂'],['帝康','帝康'],['星歐','星歐'],['美鑫','美鑫'],
+        ['飛爾視','飛爾視'],['泰鑫','泰鑫'],['海昌','海昌'],['益視','益視'],['鬼洗','鬼洗'],['視亨','視亨'],
+        ['視茂','視茂'],['賓士','賓士'],['酷柏','酷柏'],['嬌生','嬌生'],['慧爾生','慧爾生'],['歐派','歐派'],
+        ['瞳色','瞳色'],['趨勢','趨勢'],['職人','職人'],['藤井一郎','藤井一郎'],['藤井太郎','藤井太郎']
+      ],
+      staff: [
+        ['001','','謝東煇','','','',''],['002','','陳明珠','','','',''],['003','','陳宇婕','','','',''],
+        ['004','','陳伶','','','',''],['005','','楊翊葶','','','',''],['006','','陳怡玲','','','',''],
+        ['007','','許書芳','','','',''],['008','','周姿晴','','','',''],['009','','張雅甄','','','',''],
+        ['010','','楊錦泉','','','',''],['011','','方品傑','','','',''],['012','','啾啾','','','','']
+      ],
+      cost: [
+        ['B01','鏡片','趨勢','趨勢','A','01060609'],['B02','鏡片','弘國','弘國','A','01070715'],
+        ['B04','鏡片','泰鑫','飛爾視','A','01041012'],['B06','鏡片','法拉蒂','法拉蒂','A','01061007'],
+        ['B07','鏡片','視亨','視亨','A','01041219'],['B10','鏡片','PENTAX','PENTAX','A','01040819'],
+        ['B11','鏡片','壹達康','壹達康','A','01061007'],['C01','拋棄式','視茂','視茂','A','01041007'],
+        ['C02','拋棄式','寶瞳','寶瞳','A','01061007'],['C03','隱形','賓士','賓士','A','01061007'],
+        ['C08','隱形','B&L','B&L','A','01061007'],['C09','隱形','日中','慧爾生','A','01061007'],
+        ['C10','隱形','海昌','海昌','A','01061007'],['C11','隱形','星歐','星歐','A','01061009'],
+        ['C12','隱形','美鑫','美鑫','A','01051104'],['C14','隱形','瞳色','瞳色','A','01051104']
+      ],
+      journal: [
+        ['一般訂金收現','01151220','WA302007','陳有信 總售價：3500.00 折扣：0.00 未收：0.00',3500],
+        ['一般訂金收現','01151220','WA302008','王新樺 總售價：12800.00 折扣：300.00 未收：10500.00',2000],
+        ['一般訂金收現','01151221','MA302534','蔡昀蓁 總售價：4700.00 折扣：0.00 未收：3700.00',1000],
+        ['一般訂金收現','01151222','MA302477','楊宗蓮 總售價：980.00 折扣：0.00 未收：0.00',980],
+        ['一般訂金收現','01151222','MA302478','吳鐘賢 總售價：1960.00 折扣：60.00 未收：900.00',1000],
+        ['一般訂金收現','01151223','MA302479','胡先生 總售價：5300.00 折扣：0.00 未收：0.00',5300],
+        ['一般訂金收現','01151223','MA302535','游舒涵 總售價：2980.00 折扣：0.00 未收：2480.00',500],
+        ['一般訂金刷卡','01151220','WA302009','何子鈞 總售價：2200.00 折扣：0.00 未收：0.00',2200],
+        ['一般訂金刷卡','01151223','MA302536','王高吟 總售價：1780.00 折扣：0.00 未收：0.00',1780],
+        ['一般餘款收現','01151220','MA302463','蔡欣言 總售價：5400.00 折扣：0.00 未收：0.00',3400],
+        ['一般餘款收現','01151220','WA301973','宮車弘町 總售價：9000.00 折扣：0.00 未收：0.00',5000],
+        ['一般餘款收現','01151220','WA301986','郭嘉記 總售價：1580.00 折扣：0.00 未收：0.00',1580]
+      ],
+      perf: [
+        ['一般銷貨','01151220','陳有信','WA302007',3500,'楊綿泉','0001','','內容敘述','B 1.5頂級多焦全視線灰黑12','*****',3500,'*****'],
+        ['一般銷貨','01151220','王新樺','WA302008',12500,'楊綿泉','0001','0000055161','現有庫存','A RMQK-ALPH3902P-C802','*****',2700,'*****'],
+        ['一般銷貨','01151220','何子鈞','WA302009',2200,'楊綿泉','0001','0000054552','現有庫存','A OKK-109094P-C2','*****','','*****'],
+        ['一般銷貨','01151221','蔡昀蓁','MA302534',4700,'楊綿泉','0001','0000054252','現有庫存','A RKQK-DUSTY6077B-722','*****',2700,'*****'],
+        ['一般銷貨','01151222','楊宗蓮','MA302477',980,'啾啾','0001','0000054770','現有庫存','A OKK-P6533UP-黑面銀腳','*****',180,'*****']
+      ],
+      sales: [
+        { orderNo:'WA301750', date:'01151004', cid:'00000002374', custCode:'', vip:'', name:'江靜慧', gender:'2', birth:'00720219', phone:'0970452576', mobile:'', addr:'桃園市龜山區文化七路55號2F', total:2000, paid:2000, balance:0, pickedUp:true }
+      ]
+    };
+
+    const LEGACY_KEYS = [
+      'optometry_erp_unified_v1',
+      'optometry_erp_ba_fixed_v1',
+      'optometry_erp_full_restore_v1',
+      'erp_clone_E_HJM_v1',
+      'erp_clone_E_CD_v1',
+      'erp_clone_EM_B_v1',
+      'erp_clone_E_H_brands_v1'
+    ];
+
+    function cloneSeed() { return JSON.parse(JSON.stringify(SEED)); }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          const out = {};
+          for (const k of Object.keys(SEED)) out[k] = Array.isArray(d[k]) ? d[k] : cloneSeed()[k];
+          return out;
+        }
+        for (const oldKey of LEGACY_KEYS) {
+          const oldRaw = localStorage.getItem(oldKey);
+          if (!oldRaw) continue;
+          const d = JSON.parse(oldRaw);
+          const out = cloneSeed();
+          for (const k of Object.keys(SEED)) {
+            if (Array.isArray(d[k]) && d[k].length) out[k] = d[k];
+          }
+          localStorage.setItem(DB_KEY, JSON.stringify(out));
+          return out;
+        }
+      } catch {}
+      const fresh = cloneSeed();
+      localStorage.setItem(DB_KEY, JSON.stringify(fresh));
+      return fresh;
+    }
+
+    let db = loadDB();
+    let curTop = 'B';
+    let curView = 'B_A';
+    let curTab = 'browse';
+    let selIdx = 0;
+    let baResultMode = false;
+
+    function saveDB(msg = '已寫入本機暫存（optometry_erp_artisan_v2）。') {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      document.getElementById('statusMsg').textContent = msg;
+    }
+    function resetSeedAll() {
+      if (!confirm('要將編參考表與範例資料還原為預設值嗎？')) return;
+      db = cloneSeed();
+      saveDB('已還原預設資料。');
+      selIdx = 0;
+      renderWin();
+    }
+    function renderTopMenu() {
+      document.getElementById('topMenuBar').innerHTML = TOP_MENUS.map(([k, lbl]) =>
+        `<div class="menu-tab ${curTop===k?'active':''}" onclick="selectTop('${k}')">${lbl}</div>`
+      ).join('');
+    }
+    function selectTop(k) {
+      curTop = k;
+      document.getElementById('sideMenu').classList.remove('hidden');
+      renderTopMenu(); renderSide();
+    }
+    function renderSide() {
+      const items = SUB_MENUS[curTop] || [];
+      document.getElementById('sideMenu').innerHTML = items.map(([id, lbl, ok]) => `
+        <div class="side-item ${curView===id?'active':''}" onclick="openView('${id}')">
+          <span>${lbl}</span><span>${ok?'●':'待補'}</span>
+        </div>
+      `).join('');
+    }
+    function openView(id) {
+      curView = id; curTop = id.split('_')[0]; selIdx = 0; baResultMode = false;
+      renderTopMenu(); renderSide(); renderWin();
+    }
+    function renderTools() {
+      if (curView === 'B_A') {
+        const btns = ['重查','列印','首筆','上筆','下筆','末筆','調減','調加','提取','取消','離開'];
+        document.getElementById('toolStrip').innerHTML = btns.map(t => `<button class="tbtn" onclick="onToolBA('${t}')">${t}</button>`).join('');
+        return;
+      }
+      const btns = ['新增','更改','刪除','查詢','列印','首筆','上筆','下筆','末筆','儲存','取消','離開','取回'];
+      const extra = curView === 'E_J'
+        ? `<button class="tech-btn" style="margin-left:auto" onclick="alert('換錄員工卡（占位）')">換錄員工卡</button><button class="tech-btn" onclick="alert('排除員工卡（占位）')">排除員工卡</button>`
+        : '';
+      document.getElementById('toolStrip').innerHTML = btns.map(t => `<button class="tbtn" onclick="onTool('${t}')">${t}</button>`).join('') + extra;
+    }
+    function val(id) { return (document.getElementById(id)?.value || '').trim(); }
+    function onToolBA(t) {
+      if (t === '離開') return document.getElementById('sideMenu').classList.add('hidden');
+      if (t === '列印') return window.print();
+      if (t === '重查' || t === '取消') { baResultMode = false; resetCurrentView(); return; }
+      if (t === '提取') {
+        const f = {
+          cid: val('ba_cid'), code: val('ba_code'), vip: val('ba_vip'),
+          name: val('ba_name'), birth: val('ba_birth'), phone: val('ba_phone'),
+          mobile: val('ba_mobile'), orderNo: val('ba_order')
+        };
+        const matches = db.sales.filter(s =>
+          (!f.cid || (s.cid||'').includes(f.cid)) &&
+          (!f.code || (s.custCode||'').includes(f.code)) &&
+          (!f.vip || (s.vip||'').includes(f.vip)) &&
+          (!f.name || (f.name.startsWith('%') ? (s.name||'').includes(f.name.slice(1)) : (s.name||'') === f.name)) &&
+          (!f.birth || (s.birth||'').includes(f.birth)) &&
+          (!f.phone || (s.phone||'').includes(f.phone)) &&
+          (!f.mobile || (f.mobile.startsWith('%') ? (s.mobile||'').includes(f.mobile.slice(1)) : (s.mobile||'') === f.mobile)) &&
+          (!f.orderNo || (s.orderNo||'').includes(f.orderNo))
+        );
+        baResultMode = true; selIdx = 0; renderWin(matches);
+        document.getElementById('statusMsg').textContent = `提取完成：共 ${matches.length} 筆（按「取消」可回查詢表單）。`;
+        return;
+      }
+      if (['首筆','上筆','下筆','末筆'].includes(t)) {
+        const n = db.sales.length; if (!n) return;
+        if (t === '首筆') selIdx = 0;
+        if (t === '末筆') selIdx = n - 1;
+        if (t === '上筆') selIdx = Math.max(0, selIdx - 1);
+        if (t === '下筆') selIdx = Math.min(n - 1, selIdx + 1);
+        baResultMode = true; renderWin(db.sales);
+      }
+    }
+    function resetCurrentView() {
+      if (curView === 'B_A') {
+        ['ba_cid','ba_code','ba_vip','ba_name','ba_birth','ba_phone','ba_mobile','ba_order'].forEach(id => {
+          const el = document.getElementById(id); if (el) el.value = '';
+        });
+        const cb = document.getElementById('ba_save_q'); if (cb) cb.checked = false;
+        document.getElementById('posPill').textContent = '位置：-1/0';
+        document.getElementById('statusMsg').textContent = '請輸入手機條件；若第一碼為符號%則表示查詢關鍵條件。';
+      }
+    }
+    function getListForView() {
+      const q = (document.getElementById('kw').value || '').trim().toLowerCase();
+      const map = {
+        E_A: db.company, E_B: db.itemPhrase, E_C: db.generalPhrase,
+        E_F: db.customBarcode, E_H: db.brands, E_J: db.staff, E_M: db.cost,
+        B_D: db.journal, B_E: db.perf, A_B: db.sales, A_Z: db.sales,
+        A_D: db.sales.filter(s => (s.balance||0) > 0 || !s.pickedUp)
+      };
+      const arr = map[curView] || [];
+      return q ? arr.filter(r => JSON.stringify(r).toLowerCase().includes(q)) : arr;
+    }
+    function saveABOrder() {
+      const name = val('ab_name');
+      if (!name) return alert('請輸入客戶姓名');
+      const total = Number(val('ab_total') || 0);
+      const paid = Number(val('ab_paid') || 0);
+      const rec = {
+        orderNo: val('ab_no') || ('WA' + String(Date.now()).slice(-6)),
+        date: val('ab_date') || '01151224',
+        cid: '000000' + String(Date.now()).slice(-5),
+        custCode: '', vip: '', name,
+        gender: val('ab_gender') || '3', birth: '',
+        phone: val('ab_phone'), mobile: val('ab_mobile'), addr: '',
+        total, paid, balance: Math.max(0, total - paid), pickedUp: paid >= total
+      };
+      const idx = db.sales.findIndex(s => s.orderNo === rec.orderNo);
+      if (idx >= 0) db.sales[idx] = rec; else db.sales.unshift(rec);
+      saveDB('已儲存銷貨單：' + rec.orderNo);
+      renderWin();
+    }
+    function settleSelectedPickup() {
+      const pending = db.sales.filter(s => (s.balance||0) > 0 || !s.pickedUp);
+      const target = pending[selIdx];
+      if (!target) return alert('無可沖銷單據');
+      target.paid = target.total;
+      target.balance = 0;
+      target.pickedUp = true;
+      saveDB('已完成取件與餘款沖銷：' + target.orderNo);
+      renderWin();
+    }
+    function onTool(t) {
+      if (t === '列印') return window.print();
+      if (t === '離開') return document.getElementById('sideMenu').classList.add('hidden');
+      if (t === '查詢') return document.getElementById('kw').focus();
+      if (t === '儲存' && curView === 'A_B') return saveABOrder();
+      const list = getListForView();
+      if (t === '首筆') selIdx = 0;
+      if (t === '末筆') selIdx = Math.max(0, list.length - 1);
+      if (t === '上筆') selIdx = Math.max(0, selIdx - 1);
+      if (t === '下筆') selIdx = Math.min(list.length - 1, selIdx + 1);
+      if (t === '新增' && curView === 'E_H') {
+        const c = prompt('品牌代碼：'); if (!c) return;
+        const n = prompt('品牌名稱：', c) ?? c;
+        db.brands.push([c.trim(), n.trim()]); saveDB();
+      }
+      if (t === '新增' && curView === 'E_J') {
+        const id = prompt('員工編號：', String(db.staff.length+1).padStart(3,'0')); if (!id) return;
+        const n = prompt('員工姓名：'); if (!n) return;
+        db.staff.push([id.trim(), '', n.trim(), '', '', '', '']); saveDB();
+      }
+      if (t === '刪除' && list[selIdx]) {
+        const map = { E_H: db.brands, E_J: db.staff, E_M: db.cost, A_B: db.sales };
+        const src = map[curView];
+        if (src) { const i = src.indexOf(list[selIdx]); if (i >= 0) { src.splice(i, 1); saveDB(); } }
+      }
+      renderWin();
+    }
+    function setTab(tab) {
+      curTab = tab;
+      ['browse','detail','desc'].forEach(t => {
+        document.getElementById('t'+t[0].toUpperCase()+t.slice(1)).classList.toggle('active', t===tab);
+        document.getElementById('p'+t[0].toUpperCase()+t.slice(1)).style.display = t===tab ? 'block' : 'none';
+      });
+    }
+    function renderGrid(cols, widths, rows) {
+      return `
+        <table class="locked-grid">
+          <colgroup>${widths.map(w=>`<col style="width:${w}">`).join('')}</colgroup>
+          <thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
+          <tbody>${rows.map((r,i)=>`<tr class="${i===selIdx?'sel':''}" onclick="selIdx=${i};renderWin()">${r.map(c=>`<td>${c??''}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length}">無資料</td></tr>`}</tbody>
+        </table>`;
+    }
+    function renderWin(baMatches = null) {
+      renderTools();
+      const meta = Object.values(SUB_MENUS).flat().find(x => x[0] === curView) || ['B_A','A..客戶處方及交易查詢作業'];
+      document.getElementById('winTitle').textContent = meta[1];
+      const tabsBar = document.getElementById('tabsBar');
+      const pBrowse = document.getElementById('pBrowse');
+
+      if (curView === 'B_A') {
+        tabsBar.style.display = 'none';
+        pBrowse.style.display = 'block';
+        if (baResultMode && Array.isArray(baMatches)) {
+          const rows = baMatches.map(s => [s.orderNo, s.date, s.cid, s.name, s.birth, s.phone, s.mobile, s.addr, s.total, s.balance]);
+          pBrowse.innerHTML = renderGrid(['三聯單號','日期','電腦編號','姓名','出生日期','電話','手機','地址','總金額','未收'], ['85px','75px','105px','75px','75px','95px','95px','115px','55px','50px'], rows);
+          document.getElementById('posPill').textContent = `位置：${baMatches.length ? selIdx+1 : 0}/${baMatches.length}`;
+        } else {
+          pBrowse.innerHTML = `
+            <div class="ba-stage">
+              <div class="ba-left">儲存常用查詢：<input type="checkbox" id="ba_save_q"/></div>
+              <div class="ba-right">
+                <div class="ba-row"><span class="ba-lbl">電腦編號：</span><input id="ba_cid" class="ba-inp"/></div>
+                <div class="ba-row"><span class="ba-lbl">客戶編號：</span><input id="ba_code" class="ba-inp"/></div>
+                <div class="ba-row"><span class="ba-lbl">貴賓卡號：</span><input id="ba_vip" class="ba-inp"/></div>
+                <div class="ba-row"><span class="ba-lbl">姓名：</span><input id="ba_name" class="ba-inp"/></div>
+                <div class="ba-row"><span class="ba-lbl">出生日期：</span><input id="ba_birth" class="ba-inp"/></div>
+                <div class="ba-row"><span class="ba-lbl">電話：</span><input id="ba_phone" class="ba-inp"/></div>
+                <div class="ba-row"><span class="ba-lbl">手機：</span><input id="ba_mobile" class="ba-inp mobile-hi"/></div>
+                <div class="ba-row"><span class="ba-lbl">三聯單號：</span><input id="ba_order" class="ba-inp"/></div>
+              </div>
+            </div>`;
+          document.getElementById('posPill').textContent = '位置：-1/0';
+          document.getElementById('statusMsg').textContent = '請輸入手機條件；若第一碼為符號%則表示查詢關鍵條件。';
+        }
+        return;
+      }
+
+      tabsBar.style.display = 'flex';
+      const list = getListForView();
+      if (selIdx >= list.length) selIdx = Math.max(0, list.length - 1);
+
+      if (curView === 'E_H') pBrowse.innerHTML = renderGrid(['代碼','▲ 名稱'], ['340px','500px'], list);
+      else if (curView === 'E_J') pBrowse.innerHTML = renderGrid(['員工編號','權限群組','員工姓名','英文名字','家用電話','手機號碼','電子郵件'], ['85px','85px','105px','115px','115px','115px','170px'], list);
+      else if (curView === 'E_M') pBrowse.innerHTML = renderGrid(['代碼','貨品類別','廠商簡稱','品牌','資料異動','異動時間'], ['90px','100px','120px','150px','95px','150px'], list);
+      else if (curView === 'E_A') pBrowse.innerHTML = renderGrid(['代號','公司名稱','公司簡稱','使用帳','公司類別','管理處','自行進貨'], ['80px','150px','130px','70px','90px','130px','80px'], list);
+      else if (curView === 'E_B' || curView === 'E_C') pBrowse.innerHTML = renderGrid(['代碼','名稱'], ['240px','580px'], list);
+      else if (curView === 'E_F') pBrowse.innerHTML = renderGrid(['貨品類別','品牌','資料異動','異動時間'], ['220px','260px','110px','150px'], list);
+      else if (curView === 'B_D') {
+        pBrowse.innerHTML = `
+          <div class="formula-strip">
+            <div>現金帳：(14280)+(9980)+(0)+(0)=(24260)｜刷卡帳：(3980)+(5300)+(0)+(0)=(9280)</div>
+            <div>現金+刷卡+抵扣：<span class="val">33540</span></div>
+          </div>` + renderGrid(['科目名稱','日期','單號','摘要','金額'], ['120px','85px','95px','400px','85px'], list);
+      } else if (curView === 'B_E') {
+        pBrowse.innerHTML = `
+          <div class="formula-strip">
+            <div>公司：01 職人眼鏡｜一般銷貨 件數：9 金額：35840</div>
+            <div>業績合計：<span class="val">35840</span></div>
+          </div>` + renderGrid(['銷售類別','銷售日期','姓名','單號','總金額','承件人','項次','商品內容','售價'], ['75px','75px','70px','85px','70px','65px','50px','240px','70px'], list);
+      } else if (curView === 'B_F') {
+        pBrowse.innerHTML = `
+          <div class="formula-strip"><div>條碼：0000012389｜A鏡架｜宏大｜MORBI｜RDK-MORBI5699P-C1｜定價：2850.00</div></div>` +
+          renderGrid(['日期','資料來源','單號','項次','敘述','公司','公司簡稱'], ['90px','90px','95px','65px','200px','60px','120px'], [
+            ['01060214','一般進貨','a','0016','','01','職人眼鏡'],
+            ['01060525','一般銷貨','A002764','0001','現有庫存','01','職人眼鏡']
+          ]);
+      } else if (curView === 'B_G') {
+        pBrowse.innerHTML = `
+          <div class="formula-strip"><div>三聯單號：MA302470｜一般銷貨｜總金額：2500｜已收：2500｜未收：0｜已取件</div></div>` +
+          renderGrid(['日期','類別','本期收款','刷卡','貴賓卡抵扣','本期折讓','磨片人','磨片獎金','指導人'], ['90px','75px','85px','65px','90px','80px','80px','80px','80px'],
+            [['01151216','取件','0','','0','0','','0','']]);
+      } else if (curView === 'A_B') {
+        const rows = list.map(s => [s.orderNo, s.date, s.cid||'', s.name, s.gender||'', s.birth||'', s.phone||'', s.addr||'', s.total, s.balance]);
+        pBrowse.innerHTML = `
+          <div class="ab-form">
+            <div class="ab-field"><label>單號</label><input id="ab_no" placeholder="WA..."/></div>
+            <div class="ab-field"><label>日期</label><input id="ab_date" value="01151224"/></div>
+            <div class="ab-field"><label>姓名</label><input id="ab_name"/></div>
+            <div class="ab-field"><label>性別</label><input id="ab_gender" value="3"/></div>
+            <div class="ab-field"><label>電話</label><input id="ab_phone"/></div>
+            <div class="ab-field"><label>手機</label><input id="ab_mobile"/></div>
+            <div class="ab-field"><label>總金額</label><input id="ab_total" type="number" value="0"/></div>
+            <div class="ab-field"><label>已收</label><input id="ab_paid" type="number" value="0"/></div>
+          </div>
+          <div class="row-line"><button class="tech-btn primary" onclick="saveABOrder()">儲存銷貨單</button></div>
+        ` + renderGrid(['三聯單號','日期','電腦編號','姓名','性別','生日','電話','地址','總金額','未收'], ['85px','75px','105px','75px','45px','75px','95px','180px','65px','60px'], rows);
+      } else if (curView === 'A_D') {
+        const rows = list.map(s => [s.orderNo, s.date, s.name, s.total, s.paid, s.balance, s.pickedUp?'已取件':'未取件']);
+        pBrowse.innerHTML = `
+          <div class="row-line"><button class="tech-btn primary" onclick="settleSelectedPickup()">一鍵沖銷選取單據</button></div>
+        ` + renderGrid(['三聯單號','日期','姓名','總金額','已收','未收','狀態'], ['100px','90px','110px','90px','90px','90px','100px'], rows);
+      } else if (curView === 'A_Z') {
+        const rows = list.map(s => [s.orderNo, s.date, s.cid||'', s.name, s.gender||'', s.birth||'', s.phone||'', s.addr||'', s.total, s.balance]);
+        pBrowse.innerHTML = renderGrid(['三聯單號','日期','電腦編號','姓名','性別','生日','電話','地址','總金額','未收'], ['85px','75px','105px','75px','45px','75px','95px','180px','65px','60px'], rows);
+      } else {
+        pBrowse.innerHTML = `<div style="padding:14px;border:1px solid var(--line-light);background:var(--paper)"><strong>${meta[1]}</strong> — 待補畫面。</div>`;
+      }
+
+      document.getElementById('posPill').textContent = `位置：${list.length?selIdx+1:0}/${list.length}`;
+      const curRow = list[selIdx];
+      document.getElementById('pDetail').innerHTML = `<div style="padding:10px;border:1px solid var(--line-light);background:var(--paper)"><pre style="margin:0;white-space:pre-wrap">${JSON.stringify(curRow || meta[1], null, 2)}</pre></div>`;
+    }
+
+    function exportAll() {
+      const b = new Blob([JSON.stringify(db, null, 2)], { type:'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'artisan-erp-v2-backup.json'; a.click();
+    }
+    function importAll(ev) {
+      const f = ev.target.files?.[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => {
+        try {
+          const d = JSON.parse(rd.result);
+          for (const k of Object.keys(SEED)) if (Array.isArray(d[k])) db[k] = d[k];
+          saveDB('已匯入 JSON 備份。'); renderWin();
+        } catch { alert('JSON 格式錯誤'); }
+      };
+      rd.readAsText(f);
+    }
+
+    renderTopMenu();
+    renderSide();
+    renderWin();
+  </script>
+</body>
+</html>
