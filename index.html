@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>職人眼鏡普通版系統管理 - artisan-erp v2.20（全量整合·植感科技）</title>
+  <title>職人眼鏡普通版系統管理 - artisan-erp v2.28（全量整合·植感科技）</title>
   <style>
     :root {
       --paper: #f6f2ea;
@@ -155,6 +155,15 @@
       border: 1px solid var(--line-light); background: var(--paper); border-radius: 6px;
       padding: 5px 8px; margin-bottom: 5px; display: grid; grid-template-columns: 92px 1fr 118px; gap: 8px; align-items: start;
     }
+    .aa-head {
+      border: 1px solid var(--line-light); background: var(--paper); border-radius: 6px;
+      padding: 5px 8px; margin-bottom: 5px; display: grid; grid-template-columns: 92px 118px 1fr 74px; gap: 8px; align-items: start;
+    }
+    .bd-head {
+      border: 1px solid var(--line-light); background: var(--paper); border-radius: 6px;
+      padding: 6px 8px; margin-bottom: 5px; display: grid; grid-template-columns: 110px 1fr 150px; gap: 8px; font-size: 11px;
+    }
+    .bd-matrix { display: grid; grid-template-columns: 74px repeat(4, 1fr); gap: 3px 6px; align-items: center; font-size: 10px; }
     .op-cat { display: flex; flex-direction: column; gap: 2px; font-size: 11px; }
     .op-cat label { display: flex; align-items: center; gap: 3px; cursor: pointer; }
     .op-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px 8px; font-size: 11px; }
@@ -183,9 +192,9 @@
 
     .modal-backdrop { position: fixed; inset: 0; background: rgba(37, 51, 22, 0.28); display: none; align-items: center; justify-content: center; z-index: 50; }
     .modal-backdrop.open { display: flex; }
-    .recent-win { width: 660px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22); overflow: hidden; }
+    .recent-win { width: 680px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22); overflow: hidden; }
     .recent-bar { height: 34px; padding: 3px 6px; background: var(--sage-soft); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 4px; }
-    .recent-body { padding: 6px; max-height: 340px; overflow: auto; background: #fff; }
+    .recent-body { padding: 6px; max-height: 360px; overflow: auto; background: #fff; }
     .recent-foot { height: 26px; padding: 0 8px; background: var(--sage-soft); border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 
     .backup-win { width: 600px; background: #fbf9f4; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 16px 36px rgba(0,0,0,0.22); overflow: hidden; }
@@ -206,6 +215,8 @@
   <div class="fkey-bar">
     <button class="tech-btn primary" onclick="openView('B_A')">B.A 客戶查詢</button>
     <button class="tech-btn" onclick="openView('A_B')">F2 一般銷貨</button>
+    <button class="tech-btn" onclick="openView('A_A')">A.A 進貨管理</button>
+    <button class="tech-btn" onclick="openView('B_C')">B.C 庫存明細</button>
     <button class="tech-btn" onclick="openView('A_D')">F5 取件餘款</button>
     <button class="tech-btn" onclick="openView('B_F')">F8 條碼追蹤</button>
     <button class="tech-btn" onclick="openView('B_D')">F9 日記表</button>
@@ -214,7 +225,8 @@
     <button class="tech-btn" onclick="openView('L_A')">L 網拍對應</button>
     <button class="tech-btn" onclick="openView('E_LABEL')">標籤範本</button>
     <button class="tech-btn" onclick="openBackupModal()">G 資料庫備份</button>
-    <input id="kw" class="tech-inp" style="width:120px" placeholder="搜尋..." oninput="renderWin()" />
+    <button class="tech-btn primary" id="cloudSyncBtn" onclick="openCloudModal()">☁ 雲端同步</button>
+    <input id="kw" class="tech-inp" style="width:105px" placeholder="搜尋..." oninput="renderWin()" />
     <button class="tech-btn" onclick="exportAll()">匯出JSON</button>
     <label class="tech-btn" style="display:inline-flex;align-items:center;cursor:pointer;">匯入JSON<input type="file" accept=".json" style="display:none" onchange="importAll(event)"/></label>
     <button class="tech-btn" onclick="resetSeedAll()">還原預設</button>
@@ -234,7 +246,7 @@
         <div id="pBrowse"></div>
         <div id="pDetail" style="display:none;"></div>
         <div id="pDesc" style="display:none;padding:10px;border:1px solid var(--line-light);background:var(--paper)">
-          單一儲存鍵：<code>optometry_erp_artisan_v2</code>（本機 localStorage 暫存，不接 Google 試算表；T_WORK 欄位字典：f_scode, f_userscode, f_maco, f_bran, f_prod, f_sph, f_cyl, f_add, f_memo, f_pric, f_pric02, f_labcomp, f_dspsph, f_subbran, f_memo02, f_memo04, f_macono）。
+          單一儲存鍵：<code>optometry_erp_artisan_v2</code>（本機 localStorage 暫存，不接 Google 試算表；客戶與處方個資已分離至本機 IndexedDB 快取＋Google 試算表雲端同步（含 API_KEY 驗證），本檔不硬寫客戶個資；T_WORK 欄位字典：f_scode, f_userscode, f_maco, f_bran, f_prod, f_sph, f_cyl, f_add, f_memo, f_pric, f_pric02, f_labcomp, f_dspsph, f_subbran, f_memo02, f_memo04, f_macono）。
         </div>
       </div>
       <div class="status-bar">
@@ -267,6 +279,38 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="vendorModal">
+    <div class="recent-win">
+      <div class="win-title"><span>F9 選取廠商資料（點擊或雙擊進入該廠商進貨紀錄）</span><span style="cursor:pointer" onclick="closeVendorModal()">✕</span></div>
+      <div class="recent-bar">
+        <input id="vendorPickKw" class="tech-inp" style="width:260px" placeholder="搜尋廠商編號/名稱/簡稱..." oninput="vendorPickIdx=0;renderVendorModal()"/>
+        <button class="tbtn" onclick="pickVendorModal()">進入進貨</button>
+        <button class="tbtn" onclick="closeVendorModal()">離開</button>
+      </div>
+      <div class="recent-body" id="vendorPickBody"></div>
+      <div class="recent-foot">
+        <span class="pos-pill" id="vendorPickPos">位置：0/0</span>
+        <button class="tech-btn primary" onclick="pickVendorModal()">進入該廠商進貨</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="staffModal">
+    <div class="recent-win">
+      <div class="win-title"><span>F9 選取員工資料（E-J）</span><span style="cursor:pointer" onclick="closeStaffModal()">✕</span></div>
+      <div class="recent-bar">
+        <input id="staffPickKw" class="tech-inp" style="width:240px" placeholder="搜尋員工編號/姓名..." oninput="staffPickIdx=0;renderStaffModal()"/>
+        <button class="tbtn" onclick="pickStaffModal()">取回</button>
+        <button class="tbtn" onclick="closeStaffModal()">離開</button>
+      </div>
+      <div class="recent-body" id="staffPickBody"></div>
+      <div class="recent-foot">
+        <span class="pos-pill" id="staffPickPos">位置：0/0</span>
+        <button class="tech-btn primary" onclick="pickStaffModal()">確認選取</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="backupModal">
     <div class="backup-win">
       <div class="win-title"><span>資料庫資料檔案備份作業</span><span style="cursor:pointer" onclick="closeBackupModal()">✕</span></div>
@@ -284,6 +328,46 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="cloudModal">
+    <div class="recent-win" style="width:660px;">
+      <div class="win-title"><span>☁ 雲端個資同步（本機 IndexedDB 快取 ＋ Google 試算表）</span><span style="cursor:pointer" onclick="closeCloudModal()">✕</span></div>
+      <div style="padding:12px 14px;background:var(--paper);display:flex;flex-direction:column;gap:8px;font-size:11px;">
+        <div style="padding:6px 8px;background:#fff;border:1px solid var(--line-light);border-radius:4px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+          <span>本機 IndexedDB 快取：客戶 <b id="cloudCustCnt">0</b> 筆｜處方 <b id="cloudRxCnt">0</b> 筆｜待同步 <b id="cloudQueueCnt">0</b> 筆</span>
+          <span>上次同步：<b id="cloudLastSync">尚未同步</b></span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <label style="width:128px;text-align:right;font-weight:700;color:var(--olive-dark);flex-shrink:0;">Apps Script 網址：</label>
+          <input id="cloudUrlInp" class="tech-inp" style="flex:1;" placeholder="https://script.google.com/macros/s/.../exec"/>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <label style="width:128px;text-align:right;font-weight:700;color:var(--olive-dark);flex-shrink:0;">存取金鑰 (API_KEY)：</label>
+          <input id="cloudKeyInp" class="tech-inp" type="password" style="flex:1;" placeholder="請輸入 Code.gs 設定的專屬 API_KEY"/>
+          <label style="display:inline-flex;align-items:center;gap:3px;cursor:pointer;"><input type="checkbox" onchange="document.getElementById('cloudKeyInp').type=this.checked?'text':'password'"/>顯示</label>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding-left:134px;">
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+            <input type="checkbox" id="cloudAutoSyncChk" checked/>
+            <b>開單（A-B）與改單（A-B / A-Z）時自動同步客戶與處方至 Google 試算表</b>
+          </label>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:4px;border-top:1px solid var(--line-light);">
+          <button class="tech-btn" onclick="saveCloudConfigFromUI()">儲存設定</button>
+          <button class="tech-btn" onclick="testCloudConnection()">測試連線</button>
+          <button class="tech-btn primary" onclick="pullFromCloud(false)">從雲端完整同步</button>
+          <button class="tech-btn" onclick="pullFromCloud(true)">增量更新</button>
+          <button class="tech-btn" onclick="flushCloudQueue()">重送待同步佇列</button>
+          <label class="tech-btn" style="display:inline-flex;align-items:center;cursor:pointer;">本機匯入個資包(JSON)<input type="file" accept=".json" style="display:none" onchange="importPiiBundleFile(event)"/></label>
+          <button class="tech-btn" style="margin-left:auto;color:#b71c1c;" onclick="clearLocalPiiCache()">清除本機快取</button>
+        </div>
+      </div>
+      <div class="backup-err" id="cloudStatusMsg" style="color:var(--forest);">說明：本檔不含客戶個資；可連接 Google 試算表同步，或先以本機 JSON 個資包匯入 IndexedDB 測試。</div>
+      <div class="recent-foot">
+        <button class="tech-btn" onclick="closeCloudModal()">關閉 (Esc)</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DB_KEY = 'optometry_erp_artisan_v2';
     const SPLASH_KEY = 'artisan_erp_splash_shown_v1';
@@ -294,7 +378,14 @@
     const HINT_CAT = 'F2：拷貝二列；A：鏡架；B：鏡片；C：隱形；D：藥水；E：其他；F：拋棄式；G：鏡架(複數)；H：鏡片(複數)；I：隱形(複數)；J：藥水(複數)；K：其他(複數)；L：拋棄式(複數)；F2：拷貝上筆資料。';
     const HINT_MODE = '1：現有庫存；2：零訂；3：寄放公司；4：公司調貨；9：內容敘述(不扣庫存)';
     const HINT_CUST = '客戶姓名；電腦自動檢查是否為舊客戶，當指定為舊客戶後電腦編號欄位會即時顯示，熱鍵 F8 可強迫重新檢查是否為舊客戶；F9：指定電腦編號。';
+    const HINT_STAFF = '承接者：可直接輸入員工編號，或按 F9 從 E-J 員工資料選取。';
+    const HINT_AA_VENDOR = '廠商送貨單上面的表單編號，可重複。｜按 F9 選取廠商後進入該廠商進貨紀錄，儲存依序產出 10 位數商品條碼。';
+    const HINT_AA_CAT = '類別：A:鏡架 B:鏡片 C:隱形眼鏡 D:藥水 E:其他 F:拋棄式 G:鏡架(複數) H:鏡片(複數) I:隱形眼鏡(複數) J:藥水(複數) K:其他(複數) L:拋棄式(複數)｜F2:拷貝上筆資料';
     const MODE_MAP = { '1':'現有庫存', '2':'零訂', '3':'寄放公司', '4':'公司調貨', '9':'內容敘述(不扣庫存)' };
+    const AA_CAT_MAP = {
+      A:'鏡架', B:'鏡片', C:'隱形眼鏡', D:'藥水', E:'其他', F:'拋棄式',
+      G:'鏡架(複數)', H:'鏡片(複數)', I:'隱形眼鏡(複數)', J:'藥水(複數)', K:'其他(複數)', L:'拋棄式(複數)'
+    };
 
     const TOP_MENUS = [
       ['A','A..資料維護管理'],['B','B..一般資料查詢'],['C','C..分析資料查詢'],
@@ -352,48 +443,50 @@
     ];
 
     const VENDOR_SEED = [
-      ['0000000028','廣角鏡','廣角鏡',false],['0000000029','陳育宏','陳育宏',false],['0000000030','泓浚','泓浚',false],
-      ['0000000031','職人工','職人工',false],['0000000032','中潤','中潤',false],['0000000033','永信','永信',false],
-      ['0000000034','帝康','帝康',false],['0000000035','全聯','全聯',false],['0000000036','廣州優彩','廣州優彩',false],
-      ['0000000037','東菱','東菱',false],['0000000038','橙果','橙果',false],['0000000040','加美','加美',false],
-      ['0000000041','鼎極','鼎極',false],['0000000042','省綠康','省綠康',false],['0000000043','艾貞鏡','艾貞鏡',false],
-      ['0000000044','格林','格林',false],['0000000045','蘊縟閣','蘊縟閣',false],['0000000046','安保','安保',false],
-      ['0000000047','紅集','紅集',false],['0000000048','壹達康','壹達康',false],['0000000049','吳宗翰','吳宗翰',false],
-      ['0000000050','黑石','黑石',false],['0000000051','黃氏','黃氏',false],['0000000052','上禾','上禾',false],
-      ['0000000053','米蘭奇','米蘭奇',false],['0000000054','江南','江南',false],['0000000055','建銘','建銘',false],
-      ['0000000056','廣州視途','廣州視途',false],['0000000057','丰渡','丰渡',false],['0000000058','廣州聖視','廣州聖視',false],
-      ['0000000059','廣視達','廣視達',false],['0000000060','周永君','周永君',false],['0000000061','周世峰','周世峰',false],
-      ['0000000062','沅州','沅州',false],['0000000063','台州波姆商貿','台州波姆商貿',false],['0000000064','宗翰','宗翰',false],
-      ['0000000065','歐派','歐派',false],['0000000066','天立','天立',false],['0000000067','怡亮','怡亮',false],
-      ['0000000068','happy','happy',false],['0000000069','多拉','多拉',false],['0000000071','凱旋','凱旋',false],
-      ['0000000072','陳明珠','陳明珠',false],['0000000073','林淑芬','林淑芬',false],['0000000074','飛達龍720','飛達龍720',false],
-      ['0000000075','慶羽','慶羽',false],['0000000076','香港商億都','香港商億都',false],['0000000077','朋賽','朋賽',false],
-      ['0000000078','結嶺眼鏡','結嶺眼鏡',false],['0000000079','卓美','卓美',false],['0000000080','天仁','天仁',false],
-      ['0000000081','丹陽開窗','丹陽開窗',false],['0000000082','晨旭','晨旭',false],['0000000083','奈野眼鏡','奈野眼鏡',false],
-      ['0000000084','柯達','柯達',false],['0000000085','星海夢','星海夢',false],['0000000086','德星','德星',false],
-      ['0000000087','薇霓','薇霓',false],['0000000088','易易','易易',false],['0000000089','固人','固人',false],
-      ['0000000090','李翠娜','李翠娜',false],['0000000091','深圳尚宏','深圳尚宏',false],['0000000092','宜帝','宜帝',false],
-      ['0000000093','保視來曼','保視來曼',false],['0000000094','三蓮','三蓮',false],['0000000096','高浚(周世峰)','高浚(周世峰)',false],
-      ['AC01','點亮光學','點亮',false],['AC02','健成光學','健成',false],['AC03','暉視眼鏡','暉視',false],
-      ['AC04','統祥眼鏡','統祥',false],['AC05','峰茂光學','峰茂',false],['AC06','永嘉眼鏡','永嘉',false],
-      ['AC07','富業光學','富業',false],['AC08','長奕','長奕',false],['AC09','傅鑫','傅鑫',false],
-      ['AC10','丰富','丰富',false],['AC11','宏大','宏大',false],['AC12','奇瓦迪','奇瓦迪',false],
-      ['AC13','正雄','正雄',false],['AC14','清眼堂','清眼堂',false],['AC15','名冠','名冠',false],
-      ['AC16','南新','南新',false],['AC17','太樺','太樺',false],['AC18','太友','太友',false],
-      ['AC19','匡林','匡林',false],['AC20','臣佑','臣佑',false],['AC21','青河','青河',false],
-      ['AC22','鴻奕光學','鴻奕光學',false],['AC23','原色','原色',false],['AC24','金鼎','金鼎',false],
-      ['AC25','創寶','創寶',false],['AC26','百臻','百臻',false],['AC27','旭日','旭日',false],
-      ['AC28','光林','光林',false],['AC29','藍心','藍心',false],['AC30','寶界','寶界',false],
-      ['AC31','憲昇','憲昇',false],['B01','趨勢','趨勢',false],['B02','妍視KOSSEI','妍視KOSSEI',false],
-      ['B03','HOYA','HOYA',false],['B04','泰鑫','泰鑫',false],['B06','法拉蒂','法拉蒂',false],
-      ['B07','視亨','視亨',false],['B10','PENTAX','PENTAX',false],['B11','弘國','弘國',false],
-      ['C01','視茂','視茂',false],['C02','寶瞳','寶瞳',false],['C03','益視','益視',false],
-      ['C04','張文興','張文興',false],['C05','賓士','賓士',false],['C08','B&L','B&L',false],
-      ['C09','日中','日中',false],['C10','百峰','百峰',false],['C11','海昌','海昌',false],
-      ['C12','星歐','星歐',false],['C13','酷柏','酷柏',false],['C14','美鑫','美鑫',false],
-      ['C15','瞳色','瞳色',false],['XC1','贊助','贊助',false],['','禾碩','禾碩',false],
-      ['','無品','無品',false],['','視疆光學','視疆光學',false],['','鑫達商貿','鑫達商貿',false]
+      ["0000000028","廣角度","廣角度",false],      ["0000000029","陳育宏","陳育宏",false],      ["0000000030","淞浚","淞浚",false],
+      ["0000000031","職人","職人",false],      ["0000000032","中潤","中潤",false],      ["0000000033","永信","永信",false],
+      ["0000000034","帝康","帝康",false],      ["0000000035","全聯","全聯",false],      ["0000000036","廣州儀彩","廣州儀彩",false],
+      ["0000000037","東豪","東豪",false],      ["0000000038","橙果","橙果",false],      ["0000000040","加美","加美",false],
+      ["0000000041","鼎極","鼎極",false],      ["0000000042","壹達康","壹達康",false],      ["0000000043","艾尚鏡","艾尚鏡",false],
+      ["0000000044","格林","格林",false],      ["0000000045","藏鏡閣","藏鏡閣",false],      ["0000000046","安儷","安儷",false],
+      ["0000000047","虹亮","虹亮",false],      ["0000000048","鑫達商","鑫達商",false],      ["0000000049","吳宗翰","吳宗翰",false],
+      ["0000000050","黑石","黑石",false],      ["0000000051","黃氏","黃氏",false],      ["0000000052","上禾","上禾",false],
+      ["0000000053","米蘭奇","米蘭奇",false],      ["0000000054","江南","江南",false],      ["0000000055","達銳","達銳",false],
+      ["0000000056","廣州視達","廣州視達",false],      ["0000000057","丰渡","丰渡",false],      ["0000000058","廣州聖視","廣州聖視",false],
+      ["0000000059","廣視達","廣視達",false],      ["0000000060","周永君","周永君",false],      ["0000000061","周世峰","周世峰",false],
+      ["0000000062","沅鼎","沅鼎",false],      ["0000000063","台州波姆商貿","台州波姆商貿",false],      ["0000000064","宗翰","宗翰",false],
+      ["0000000065","歐派","歐派",false],      ["0000000066","天立","天立",false],      ["0000000067","怡亮","怡亮",false],
+      ["0000000068","happy","happy",false],      ["0000000069","多拉","多拉",false],      ["0000000071","靓瞳","靓瞳",false],
+      ["0000000072","陳明珠","陳明珠",false],      ["0000000073","林淑芬","林淑芬",false],      ["0000000074","飛達龍720","飛達龍720",false],
+      ["0000000075","慶羽","慶羽",false],      ["0000000076","香港商億都","香港商億都",false],      ["0000000077","朋宸","朋宸",false],
+      ["0000000078","越鏡眼鏡","越鏡眼鏡",false],      ["0000000079","卓美","卓美",false],      ["0000000080","天仁","天仁",false],
+      ["0000000081","丹陽開發","丹陽開發",false],      ["0000000082","晨旭","晨旭",false],      ["0000000083","奈野眼鏡","奈野眼鏡",false],
+      ["0000000084","柯達","柯達",false],      ["0000000085","星海夢","星海夢",false],      ["0000000086","德望","德望",false],
+      ["0000000087","薇霖","薇霖",false],      ["0000000088","易易","易易",false],      ["0000000089","國大","國大",false],
+      ["0000000090","李翠娜","李翠娜",false],      ["0000000091","深圳尚宏","深圳尚宏",false],      ["0000000092","寶帝","寶帝",false],
+      ["0000000093","保視來曼","保視來曼",false],      ["0000000094","三匯","三匯",false],      ["0000000095","高澄(周世峰)","高澄(周世峰)",false],
+      ["A001","點亮光學","點亮",false],      ["A002","健威光學","健威",false],      ["A003","輝視眼鏡","輝視",false],
+      ["A004","龍祥眼鏡","龍祥",false],      ["A005","峰茂光學","峰茂",false],      ["A006","永嘉眼鏡","永嘉",false],
+      ["A007","富業光學","富業",false],      ["A008","長奕","長奕",false],      ["A009","得鑫","得鑫",false],
+      ["A010","聿富","聿富",false],      ["A011","宏大","宏大",false],      ["A012","奇瓦迪","奇瓦迪",false],
+      ["A013","正雄","正雄",false],      ["A014","清眼堂","清眼堂",false],      ["A015","名冠","名冠",false],
+      ["A016","南新","南新",false],      ["A017","太樺","太樺",false],      ["A018","太友","太友",false],
+      ["A019","國棟","國棟",false],      ["A020","臣佑","臣佑",false],      ["A021","青河","青河",false],
+      ["A022","鴻奕光學","鴻奕光學",false],      ["A023","原色","原色",false],      ["A024","金鼎","金鼎",false],
+      ["A025","創寶","創寶",false],      ["A026","百捷","百捷",false],      ["A027","旭日","旭日",false],
+      ["A028","光林","光林",false],      ["A029","藍心","藍心",false],      ["A030","宥昇","宥昇",false],
+      ["A031","宸昱","宸昱",false],      ["B01","趨勢","趨勢",false],      ["B02","雅視KOSSEI","雅視KOSSEI",false],
+      ["B03","HOYA","HOYA",false],      ["B04","泰鑫","泰鑫",false],      ["B06","法拉蒂","法拉蒂",false],
+      ["B07","視亨","視亨",false],      ["B10","PENTAX","PENTAX",false],      ["B11","弘國","弘國",false],
+      ["C01","視茂","視茂",false],      ["C02","實瞳","實瞳",false],      ["C03","益視","益視",false],
+      ["C04","張文興","張文興",false],      ["C05","賓士","賓士",false],      ["C08","B&L","B&L",false],
+      ["C09","日中","日中",false],      ["C10","百峰","百峰",false],      ["C11","海昌","海昌",false],
+      ["C12","星歐","星歐",false],      ["C13","酷柏","酷柏",false],      ["C14","美鑫","美鑫",false],
+      ["C15","瞳色","瞳色",false],      ["K01","贊助","贊助",false],      ["禾碩","禾碩","禾碩",false],
+      ["鑫達商貿","鑫達商貿","鑫達商貿",false],      ["集品","集品","集品",false],      ["靓瞳光學","靓瞳光學","靓瞳光學",false]
     ];
+
+    let CUSTOMER_SEED = []; let RX_SEED = [];
 
     const LABEL_TEMPLATES = [
       { id:'L01', name:'複數鏡片/隱形 不印度數', scope:'鏡片/隱形', fields:['f_prod','f_userscode'], priceMode:'none', raw:'^Q13,3,2+ ^W30 ^H14 ^R8 BQ2(C)' },
@@ -410,7 +503,18 @@
 
     function emptyEye() { return { sph:'',cyl:'',ax:'',add:'',prism:'',pd:'',hi:'',va:'',pdHighVa:'',eye:'',bc:'',hv:'',size:'' }; }
     function emptyItem(seq = '0001') {
-      return { seq, cat:'', mode:'', modeLabel:'', rl:'', customCode:'xxxxxxxxxxxx', barcode:'', desc:'', sph:'', cyl:'', ax:'', add:'', price:0, costCode:'', vendor:'', brand:'', cost:0, listPrice:0 };
+      return {
+        seq, cat:'', mode:'', modeLabel:'', rl:'', customCode:'xxxxxxxxxxxx', barcode:'', desc:'',
+        sph:'', cyl:'', ax:'', add:'', power:'', ratio:'', angle:'',
+        price:0, costCode:'', vendor:'', brand:'', cost:0, listPrice:0, note:''
+      };
+    }
+    function emptyPurchaseItem(seq = '0001') {
+      return {
+        seq, cat:'', catLabel:'', customCode:'', qty:1, startBar:'', endBar:'',
+        brand:'', desc:'', power:'', cyl:'', add:'', note:'',
+        cost:0, listPrice:0, promoPrice:0, bonus:0, cardFee:0, company:'01', companyShort:'職人眼鏡', barcode:''
+      };
     }
 
     const SEED = {
@@ -421,11 +525,8 @@
       brands: [['A','INFINITI'],['B&L','B&L'],['EYEVAN','EYEVAN'],['KOSSEI','KOSSEI'],['RAY BAN','RAY BAN'],['職人','職人'],['趨勢','趨勢']],
       staff: [['001','','謝東煇','','','',''],['002','','陳明珠','','','',''],['012','','啾啾','','','','']],
       cost: [['B01','鏡片','趨勢','趨勢','A','01060609'],['C11','隱形','星歐','星歐','A','01061009']],
-      journal: [
-        ['一般訂金收現','01151220','WA302007','陳有信 總售價：3500.00',3500],
-        ['一般訂金收現','01151220','WA302008','王新樺 總售價：12800.00',2000]
-      ],
-      perf: [['一般銷貨','01151220','陳有信','WA302007',3500,'楊綿泉','0001','','內容敘述','B 1.5頂級多焦','*****',3500,'*****']],
+      journal: [],
+      perf: [],
       vendors: VENDOR_SEED,
       barcodes: [
         {
@@ -433,29 +534,16 @@
           category: 'A 鏡架', name: '宏大', brand: 'POLARIS', box: '',
           desc: 'RIQK-POLARIS716B-C27', power: '', cyl: '', add: '',
           cost: '********', listPrice: '6850.00', price: '0.00', transfer: '0.00',
-          inStock: true, company: '01 職人眼鏡',
+          qty: 1, amount: 0, inStock: true, company: '01 職人眼鏡',
           logs: [['01140122', '一般進貨', 'A', '0001', '********', '', '', '01', '職人眼鏡', '', '']]
         }
       ],
-      purchases: [{ orderNo:'PO01151228', vendor:'峰茂', date:'01151228', type:'一般進貨', qty:1, amount:1200, reviewed:false, items:[{ seq:'0001', cat:'A', barcode:'0000055161', desc:'鏡架測試', power:'', cyl:'', startBar:'', endBar:'', brand:'mark', cost:1200, listPrice:2800 }] }],
+      purchases: [{ orderNo:'PO01151228', vendorCode:'A005', vendor:'峰茂', date:'01151228', type:'1 一般進貨', qty:1, amount:1200, reviewed:false, stockSynced:true, items:[{ seq:'0001', cat:'A', catLabel:'鏡架', qty:1, barcode:'0000055161', desc:'鏡架測試', brand:'mark', cost:1200, listPrice:2800, company:'01', companyShort:'職人眼鏡' }] }],
       retails: [{ orderNo:'RT01151225', date:'01151225', qty:1, total:980, paid:980, card:0, credit:0, discount:0, reviewed:false }],
       services: [{ orderNo:'SV01050831', oldOrderNo:'WA301750', date:'01050831', serviceType:'3 鏡片換處方', origOrder:'WA301750', total:0, paid:0, cash:0, card:0, credit:0, discount:0, staff:'001', optometrist:'謝東煇', expectedPickup:'01151225', cardNo:'', invoiceNo:'', reviewed:false }],
       losses: [{ orderNo:'LS01050828', type:'一般耗損', date:'01050828', qty:0, reviewed:false }],
       transfers: [{ orderNo:'TR01151225', type:'一般調貨', toCompany:'01 職人眼鏡', date:'01151225', qty:0, amount:0, ratio:'100%', reviewed:false, status:'待轉', arrivalDate:'' }],
-      sales: [{
-        orderNo:'A000542', date:'01041202', expectedPickup:'01041202', pickupDate:'01041212',
-        cid:'000000000447', custCode:'242', vip:'', points:0, email:'', area:'ABCDEFGHIJKLMN',
-        firstVisit:'01041202', lastVisit:'01041202', name:'邱章熹', gender:'3', birth:'00960916',
-        phone:'22021060', mobile:'0938957378', addr:'新北市新莊區龍安路458號5樓',
-        total:4000, paid:4000, balance:0, depositCash:4000, depositCard:0, creditUsed:0, discount:0,
-        staff:'001', optometrist:'謝東煇', gift:'', pickedUp:true, settled:true, reviewed:true, linked:true,
-        items:[
-          { cat:'A', vendor:'峰茂', brand:'mark', desc:'DKK-MARKK1210T-C2', rl:'', power:'', ratio:'', angle:'', add:'', listPrice:3250, price:500, note:'' },
-          { cat:'B', vendor:'趨勢', brand:'趨勢', desc:'BQ7 1.56破晶四藍光奈米變灰', rl:'R', power:'-00.75', ratio:'-01.50', angle:'160', add:'', listPrice:'', price:1500, note:'' },
-          { cat:'B', vendor:'趨勢', brand:'趨勢', desc:'BQ7 1.56破晶四藍光奈米變灰', rl:'L', power:'-01.25', ratio:'-03.00', angle:'10', add:'', listPrice:'', price:2000, note:'' }
-        ],
-        rxHistory:[{ date:'01041202', orderNo:'A000542', optometrist:'謝東煇', note:'處方: 1', R:{ sph:'-00.75', cyl:'-01.50', ax:'160', prism:'△', pd:'66' }, L:{ sph:'-01.25', cyl:'-03.00', ax:'10', prism:'△' } }]
-      }]
+      sales: []
     };
 
     const LEGACY_KEYS = ['optometry_erp_unified_v1','optometry_erp_ba_fixed_v1','optometry_erp_full_restore_v1'];
@@ -473,9 +561,27 @@
         const out = cloneSeed();
         if (source) {
           for (const k of Object.keys(SEED)) {
-            if (Array.isArray(source[k]) && (k !== 'sales' || source[k].length)) out[k] = source[k];
+            if (Array.isArray(source[k])) out[k] = source[k];
+          }
+          // 若舊快取含先前 OCR 廠商種子，自動升級為 frame.bak 完整 123 筆並保留使用者自增廠商
+          if (Array.isArray(out.vendors) && out.vendors.some(v => v && (v[0] === 'AC01' || v[1] === '廣角鏡' || v[1] === '泓浚'))) {
+            const oldOcrMarkers = new Set(['AC01','AC02','AC03','AC04','AC05','AC06','AC07','AC08','AC09','AC10','AC11','AC12','AC13','AC14','AC15','AC16','AC17','AC18','AC19','AC20','AC21','AC22','AC23','AC24','AC25','AC26','AC27','AC28','AC29','AC30','AC31','XC1']);
+            const seedCodes = new Set(VENDOR_SEED.map(v => v[0]).filter(Boolean));
+            const seedNames = new Set(VENDOR_SEED.map(v => v[1]).filter(Boolean));
+            const customExtras = out.vendors.filter(v => {
+              if (!Array.isArray(v)) return false;
+              const code = String(v[0] || '').trim();
+              const name = String(v[1] || '').trim();
+              if (!code && !name) return false;
+              if (oldOcrMarkers.has(code) || seedCodes.has(code) || seedNames.has(name)) return false;
+              if (['廣角鏡','泓浚','職人工','廣州優彩','東菱','省綠康','艾貞鏡','蘊縟閣','安保','紅集','建銘','廣州視途','沅州','凱旋','朋賽','結嶺眼鏡','丹陽開窗','德星','薇霓','固人','宜帝','三蓮','高浚(周世峰)','無品','視疆光學'].includes(name)) return false;
+              return true;
+            });
+            out.vendors = [...JSON.parse(JSON.stringify(VENDOR_SEED)), ...customExtras];
           }
         }
+        out.journal = [];
+        out.perf = [];
         localStorage.setItem(DB_KEY, JSON.stringify(out));
         return out;
       } catch {
@@ -490,17 +596,663 @@
     if (showStartupSplash) sessionStorage.setItem(SPLASH_KEY, '1');
 
     let curTop = 'B', curView = 'B_A', curTab = 'browse', selIdx = 0, curLabelIdx = 0;
-    let baMode = 'query', baSubTab = 'browse', baRxIdx = 0, bfSearched = false;
+    let baMode = 'query', baSubTab = 'browse', baRxIdx = 0, bfSearched = false, baMatchedSales = null;
     let opCat = 'all', opDate = '01151223', opFilterByDate = false, adTab = 'pending', adSpecifyNo = '';
+    let bdStartDate = '01151223', bdEndDate = '01151223', bdComputed = false, bdRows = [], bdSummary = { cash:0, card:0, credit:0, disc:0 };
+    let aaQueryMode = 'date', aaQueryCond = '01151128', aaFilterActive = false;
+    let bcInStockOnly = false;
     let recentList = RECENT_SEED.slice(), recentIdx = 0;
-    let abNewDraft = null;
-    let abHint = HINT_CUST;
+    let abNewDraft = null, abEditDraft = null, aaNewDraft = null, aaSelectedVendor = null;
+    let abHint = HINT_CUST, aaHint = HINT_AA_VENDOR;
+    let vendorPickList = [], vendorPickIdx = 0;
+    let staffPickList = [], staffPickIdx = 0;
+    let lastPriceEnterAt = 0, lastPriceEnterRow = -1;
+
+    const CLOUD_CFG_KEY = 'artisan_erp_cloud_cfg_v1';
+    const PII_IDB_NAME = 'artisan_erp_pii_idb_v1';
+    const PII_IDB_STORE = 'bundles';
+
+    const CUST_INDEX = { byCid: new Map(), byMobile: new Map(), byPhone: new Map(), byName: new Map() };
+    const RX_BY_CID = new Map();
+    let cloudMeta = { lastSyncAt: '', pendingQueue: [] };
+
+    function loadCloudCfg() {
+      try {
+        const raw = localStorage.getItem(CLOUD_CFG_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          url: String(parsed.url || '').trim(),
+          apiKey: String(parsed.apiKey || '').trim(),
+          autoSync: parsed.autoSync !== false
+        };
+      } catch {
+        return { url: '', apiKey: '', autoSync: true };
+      }
+    }
+    let cloudCfg = loadCloudCfg();
+
+    function saveCloudCfg() {
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudCfg));
+    }
+
+    function openPiiIDB() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') return reject(new Error('瀏覽器不支援 IndexedDB'));
+        const req = indexedDB.open(PII_IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const idb = req.result;
+          if (!idb.objectStoreNames.contains(PII_IDB_STORE)) {
+            idb.createObjectStore(PII_IDB_STORE, { keyPath: 'k' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('IndexedDB 開啟失敗'));
+      });
+    }
+
+    async function idbGetBundle(k) {
+      const idb = await openPiiIDB();
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction(PII_IDB_STORE, 'readonly');
+        const req = tx.objectStore(PII_IDB_STORE).get(k);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbPutBundle(obj) {
+      const idb = await openPiiIDB();
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction(PII_IDB_STORE, 'readwrite');
+        tx.objectStore(PII_IDB_STORE).put(obj);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function idbClearAll() {
+      const idb = await openPiiIDB();
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction(PII_IDB_STORE, 'readwrite');
+        tx.objectStore(PII_IDB_STORE).clear();
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function buildCustomerIndex() {
+      CUST_INDEX.byCid.clear(); CUST_INDEX.byMobile.clear(); CUST_INDEX.byPhone.clear(); CUST_INDEX.byName.clear();
+      for (let i = 0; i < CUSTOMER_SEED.length; i++) {
+        const r = CUSTOMER_SEED[i];
+        if (!Array.isArray(r)) continue;
+        const cid = r[0] || '', name = r[1] || '', phone = r[4] || '', mobile = r[5] || '';
+        if (cid && !CUST_INDEX.byCid.has(cid)) CUST_INDEX.byCid.set(cid, r);
+        if (mobile && !CUST_INDEX.byMobile.has(mobile)) CUST_INDEX.byMobile.set(mobile, r);
+        if (phone && !CUST_INDEX.byPhone.has(phone)) CUST_INDEX.byPhone.set(phone, r);
+        if (name) {
+          const arr = CUST_INDEX.byName.get(name);
+          if (arr) arr.push(r); else CUST_INDEX.byName.set(name, [r]);
+        }
+      }
+    }
+
+    function rxRowToHistoryObj(r) {
+      return {
+        recSqNo: r[1] || '',
+        orderNo: r[2] || '',
+        date: r[3] || '',
+        optometrist: r[4] || '',
+        note: r[22] || '',
+        R: { sph: r[5]||'', cyl: r[6]||'', ax: r[7]||'', add: r[8]||'', prism: r[9]||'', pd: r[10]||'', hi: r[11]||'', va: r[12]||'', pdHighVa:'', eye: r[21]||'', bc:'', hv:'', size:'' },
+        L: { sph: r[13]||'', cyl: r[14]||'', ax: r[15]||'', add: r[16]||'', prism: r[17]||'', pd: r[18]||'', hi: r[19]||'', va: r[20]||'', pdHighVa:'', eye: r[21]||'', bc:'', hv:'', size:'' }
+      };
+    }
+
+    function buildRxIndex() {
+      RX_BY_CID.clear();
+      for (let i = 0; i < RX_SEED.length; i++) {
+        const r = RX_SEED[i];
+        if (!Array.isArray(r) || !r[0]) continue;
+        const cid = r[0];
+        const list = RX_BY_CID.get(cid);
+        if (list) list.push(r); else RX_BY_CID.set(cid, [r]);
+      }
+      RX_BY_CID.forEach(arr => arr.sort((a, b) => String(b[3] || '').localeCompare(String(a[3] || ''))));
+    }
+
+    function getMergedRxHistory(saleObj) {
+      const out = [];
+      const seen = new Set();
+      (saleObj?.rxHistory || []).forEach(rx => {
+        const key = (rx.recSqNo || rx.orderNo || '') + '|' + (rx.date || '');
+        if (!seen.has(key)) { seen.add(key); out.push(rx); }
+      });
+      const cid = String(saleObj?.cid || '').trim();
+      if (cid && RX_BY_CID.has(cid)) {
+        RX_BY_CID.get(cid).forEach(r => {
+          const rx = rxRowToHistoryObj(r);
+          const key = (rx.recSqNo || rx.orderNo || '') + '|' + (rx.date || '');
+          if (!seen.has(key)) { seen.add(key); out.push(rx); }
+        });
+      }
+      return out;
+    }
+
+    function updateCloudBadgeUI() {
+      const btn = document.getElementById('cloudSyncBtn');
+      const qLen = (cloudMeta.pendingQueue || []).length;
+      if (btn) {
+        btn.textContent = qLen > 0
+          ? `☁ 雲端同步 (待傳${qLen})`
+          : (CUSTOMER_SEED.length ? `☁ 雲端同步 (${CUSTOMER_SEED.length})` : '☁ 雲端同步');
+      }
+      const cEl = document.getElementById('cloudCustCnt');
+      const rEl = document.getElementById('cloudRxCnt');
+      const qEl = document.getElementById('cloudQueueCnt');
+      const sEl = document.getElementById('cloudLastSync');
+      if (cEl) cEl.textContent = String(CUSTOMER_SEED.length);
+      if (rEl) rEl.textContent = String(RX_SEED.length);
+      if (qEl) qEl.textContent = String(qLen);
+      if (sEl) sEl.textContent = cloudMeta.lastSyncAt ? cloudMeta.lastSyncAt.replace('T', ' ').slice(0, 19) : '尚未同步';
+    }
+
+    function setCloudStatus(msg, isErr = false) {
+      const el = document.getElementById('cloudStatusMsg');
+      if (el) { el.textContent = msg; el.style.color = isErr ? '#c62828' : 'var(--forest)'; }
+      const st = document.getElementById('statusMsg');
+      if (st) st.textContent = msg;
+    }
+
+    async function initLocalPiiCache() {
+      try {
+        const [cBundle, rBundle, mBundle] = await Promise.all([
+          idbGetBundle('customers'),
+          idbGetBundle('prescriptions'),
+          idbGetBundle('meta')
+        ]);
+        CUSTOMER_SEED = Array.isArray(cBundle?.rows) ? cBundle.rows : [];
+        RX_SEED = Array.isArray(rBundle?.rows) ? rBundle.rows : [];
+        cloudMeta = {
+          lastSyncAt: mBundle?.lastSyncAt || '',
+          pendingQueue: Array.isArray(mBundle?.pendingQueue) ? mBundle.pendingQueue : []
+        };
+        buildCustomerIndex();
+        buildRxIndex();
+        updateCloudBadgeUI();
+        if (CUSTOMER_SEED.length) {
+          const st = document.getElementById('statusMsg');
+          if (st) st.textContent = `已從本機 IndexedDB 載入客戶 ${CUSTOMER_SEED.length} 筆、處方 ${RX_SEED.length} 筆。`;
+        }
+      } catch (err) {
+        console.warn('IndexedDB 載入失敗:', err);
+      }
+    }
+
+    function openCloudModal() {
+      const u = document.getElementById('cloudUrlInp');
+      const k = document.getElementById('cloudKeyInp');
+      const a = document.getElementById('cloudAutoSyncChk');
+      if (u) u.value = cloudCfg.url || '';
+      if (k) k.value = cloudCfg.apiKey || '';
+      if (a) a.checked = cloudCfg.autoSync !== false;
+      updateCloudBadgeUI();
+      document.getElementById('cloudModal').classList.add('open');
+      setTimeout(() => (cloudCfg.url ? k : u)?.focus(), 0);
+    }
+    function closeCloudModal() { document.getElementById('cloudModal').classList.remove('open'); }
+
+    function saveCloudConfigFromUI() {
+      cloudCfg.url = (document.getElementById('cloudUrlInp')?.value || '').trim();
+      cloudCfg.apiKey = (document.getElementById('cloudKeyInp')?.value || '').trim();
+      cloudCfg.autoSync = Boolean(document.getElementById('cloudAutoSyncChk')?.checked);
+      saveCloudCfg();
+      setCloudStatus('已儲存雲端連線設定（僅存於本機瀏覽器）。');
+    }
+
+    async function callCloudApi(payload) {
+      const url = (cloudCfg.url || '').trim();
+      const apiKey = (cloudCfg.apiKey || '').trim();
+      if (!url || !apiKey) throw new Error('請先填寫 Apps Script 網址與存取金鑰 (API_KEY)。');
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, apiKey })
+      });
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { throw new Error('伺服器回應非 JSON 格式，請確認網址為 /exec 且已正確部署。'); }
+      if (!data || !data.ok) throw new Error(data?.error || '雲端請求失敗');
+      return data;
+    }
+
+    async function testCloudConnection() {
+      saveCloudConfigFromUI();
+      setCloudStatus('正在測試 Google 試算表連線...');
+      try {
+        const res = await callCloudApi({ action: 'ping' });
+        const c = res.counts || {};
+        setCloudStatus(`連線成功！試算表「${res.spreadsheetName || ''}」：客戶 ${c.customers ?? 0} 筆、處方 ${c.prescriptions ?? 0} 筆。`);
+      } catch (err) {
+        setCloudStatus(`連線失敗：${err.message}`, true);
+      }
+    }
+
+    async function pullFromCloud(incremental = false) {
+      saveCloudConfigFromUI();
+      const since = incremental ? (cloudMeta.lastSyncAt || '') : '';
+      if (incremental && !since) {
+        setCloudStatus('尚未有上次同步時間，改為執行完整同步...');
+      }
+      try {
+        const pulledCust = [];
+        let offset = 0, done = false, serverTime = '';
+        while (!done) {
+          setCloudStatus(`正在從 Google 試算表拉取客戶資料（已抓 ${pulledCust.length} 筆）...`);
+          const res = await callCloudApi({ action: 'pull', sheet: 'customers', offset, limit: 4000, since });
+          if (Array.isArray(res.rows)) pulledCust.push(...res.rows);
+          offset = res.nextOffset || 0;
+          done = Boolean(res.done);
+          serverTime = res.serverTime || serverTime;
+        }
+
+        const pulledRx = [];
+        offset = 0; done = false;
+        while (!done) {
+          setCloudStatus(`正在從 Google 試算表拉取處方資料（已抓 ${pulledRx.length} 筆）...`);
+          const res = await callCloudApi({ action: 'pull', sheet: 'prescriptions', offset, limit: 4000, since });
+          if (Array.isArray(res.rows)) pulledRx.push(...res.rows);
+          offset = res.nextOffset || 0;
+          done = Boolean(res.done);
+          serverTime = res.serverTime || serverTime;
+        }
+
+        if (since && CUSTOMER_SEED.length) {
+          const cMap = new Map(CUSTOMER_SEED.map(r => [r[0], r]));
+          pulledCust.forEach(r => { if (r[0]) cMap.set(r[0], r); });
+          CUSTOMER_SEED = Array.from(cMap.values());
+          const rMap = new Map(RX_SEED.map(r => [(r[1] || (r[0]+'|'+r[2]+'|'+r[3])), r]));
+          pulledRx.forEach(r => { const k = r[1] || (r[0]+'|'+r[2]+'|'+r[3]); rMap.set(k, r); });
+          RX_SEED = Array.from(rMap.values());
+        } else {
+          CUSTOMER_SEED = pulledCust;
+          RX_SEED = pulledRx;
+        }
+
+        cloudMeta.lastSyncAt = serverTime || new Date().toISOString();
+        await Promise.all([
+          idbPutBundle({ k: 'customers', rows: CUSTOMER_SEED }),
+          idbPutBundle({ k: 'prescriptions', rows: RX_SEED }),
+          idbPutBundle({ k: 'meta', lastSyncAt: cloudMeta.lastSyncAt, pendingQueue: cloudMeta.pendingQueue })
+        ]);
+        buildCustomerIndex();
+        buildRxIndex();
+        updateCloudBadgeUI();
+        setCloudStatus(`同步完成！本機 IndexedDB 現有客戶 ${CUSTOMER_SEED.length} 筆、處方 ${RX_SEED.length} 筆。`);
+      } catch (err) {
+        setCloudStatus(`同步失敗：${err.message}`, true);
+      }
+    }
+
+    async function importPiiBundleFile(ev) {
+      const f = ev.target.files?.[0];
+      if (!f) return;
+      setCloudStatus(`正在讀取 ${f.name} 並寫入本機 IndexedDB...`);
+      const rd = new FileReader();
+      rd.onload = async () => {
+        try {
+          const data = JSON.parse(rd.result);
+          if (!Array.isArray(data.customers)) throw new Error('JSON 缺少 customers 陣列');
+          CUSTOMER_SEED = data.customers;
+          RX_SEED = Array.isArray(data.prescriptions) ? data.prescriptions : [];
+          cloudMeta.lastSyncAt = new Date().toISOString();
+          await Promise.all([
+            idbPutBundle({ k: 'customers', rows: CUSTOMER_SEED }),
+            idbPutBundle({ k: 'prescriptions', rows: RX_SEED }),
+            idbPutBundle({ k: 'meta', lastSyncAt: cloudMeta.lastSyncAt, pendingQueue: cloudMeta.pendingQueue })
+          ]);
+          buildCustomerIndex();
+          buildRxIndex();
+          updateCloudBadgeUI();
+          setCloudStatus(`本機匯入完成！已載入客戶 ${CUSTOMER_SEED.length} 筆、處方 ${RX_SEED.length} 筆至 IndexedDB。`);
+        } catch (err) {
+          setCloudStatus(`匯入失敗：${err.message}`, true);
+        } finally {
+          ev.target.value = '';
+        }
+      };
+      rd.readAsText(f);
+    }
+
+    async function clearLocalPiiCache() {
+      if (!confirm('確定清除本機 IndexedDB 中的客戶與處方快取？（不影響 Google 試算表雲端資料與本機銷貨單）')) return;
+      await idbClearAll();
+      CUSTOMER_SEED = [];
+      RX_SEED = [];
+      cloudMeta = { lastSyncAt: '', pendingQueue: [] };
+      buildCustomerIndex();
+      buildRxIndex();
+      updateCloudBadgeUI();
+      setCloudStatus('已清除本機 IndexedDB 個資快取。');
+    }
+
+    function buildCloudPayloadFromSale(sale) {
+      if (!sale || !sale.cid) return null;
+      const rx0 = (sale.rxHistory && sale.rxHistory[0]) || null;
+      const hasRx = Boolean(rx0 && (
+        RX_FIELDS.some(k => String(rx0.R?.[k] || '').trim()) ||
+        RX_FIELDS.some(k => String(rx0.L?.[k] || '').trim())
+      ));
+      const nowIso = new Date().toISOString();
+      const customer = {
+        cid: String(sale.cid || '').trim(),
+        name: String(sale.name || '').trim(),
+        gender: String(sale.gender || '3').replace(/\s*[男女君]$/, '').trim(),
+        birth: String(sale.birth || '').trim(),
+        phone: String(sale.phone || '').trim(),
+        mobile: String(sale.mobile || '').trim(),
+        email: String(sale.email || '').trim(),
+        addr: String(sale.addr || '').trim(),
+        area: String(sale.area || 'ABCDEFGHIJKLMN').trim(),
+        custCode: String(sale.custCode || '').trim(),
+        vip: String(sale.vip || '').trim(),
+        firstVisit: String(sale.firstVisit || sale.date || '').trim(),
+        updatedAt: nowIso
+      };
+      const prescription = hasRx ? {
+        cid: customer.cid,
+        recSqNo: String(rx0.recSqNo || sale.orderNo || ('RX' + Date.now())).trim(),
+        orderNo: String(sale.orderNo || '').trim(),
+        date: String(sale.date || '').trim(),
+        optometrist: String(sale.optometrist || rx0.optometrist || '').trim(),
+        r_sph: rx0.R?.sph || '', r_cyl: rx0.R?.cyl || '', r_ax: rx0.R?.ax || '', r_add: rx0.R?.add || '',
+        r_prism: rx0.R?.prism || '', r_pd: rx0.R?.pd || '', r_hi: rx0.R?.hi || '', r_va: rx0.R?.va || '',
+        l_sph: rx0.L?.sph || '', l_cyl: rx0.L?.cyl || '', l_ax: rx0.L?.ax || '', l_add: rx0.L?.add || '',
+        l_prism: rx0.L?.prism || '', l_pd: rx0.L?.pd || '', l_hi: rx0.L?.hi || '', l_va: rx0.L?.va || '',
+        eye: rx0.R?.eye || rx0.L?.eye || '',
+        note: rx0.note || '',
+        updatedAt: nowIso
+      } : null;
+      return { customer, prescription };
+    }
+
+    async function syncSaleCustomerToLocalAndCloud(sale) {
+      const payload = buildCloudPayloadFromSale(sale);
+      if (!payload) return;
+      const c = payload.customer;
+      const cTuple = [c.cid, c.name, c.gender, c.birth, c.phone, c.mobile, c.email, c.addr, c.area, c.custCode, c.vip, c.firstVisit, c.updatedAt];
+      const existingIdx = CUSTOMER_SEED.findIndex(r => r[0] === c.cid);
+      if (existingIdx >= 0) CUSTOMER_SEED[existingIdx] = cTuple; else CUSTOMER_SEED.push(cTuple);
+      buildCustomerIndex();
+
+      if (payload.prescription) {
+        const p = payload.prescription;
+        const rTuple = [p.cid, p.recSqNo, p.orderNo, p.date, p.optometrist, p.r_sph, p.r_cyl, p.r_ax, p.r_add, p.r_prism, p.r_pd, p.r_hi, p.r_va, p.l_sph, p.l_cyl, p.l_ax, p.l_add, p.l_prism, p.l_pd, p.l_hi, p.l_va, p.eye, p.note, p.updatedAt];
+        const rxIdx = RX_SEED.findIndex(r => r[1] === p.recSqNo);
+        if (rxIdx >= 0) RX_SEED[rxIdx] = rTuple; else RX_SEED.push(rTuple);
+        buildRxIndex();
+      }
+      try {
+        await Promise.all([
+          idbPutBundle({ k: 'customers', rows: CUSTOMER_SEED }),
+          idbPutBundle({ k: 'prescriptions', rows: RX_SEED })
+        ]);
+      } catch (err) {
+        console.warn('更新本機 IndexedDB 失敗:', err);
+      }
+      updateCloudBadgeUI();
+
+      if (!cloudCfg.autoSync || !cloudCfg.url || !cloudCfg.apiKey) return;
+      try {
+        await callCloudApi({ action: 'upsertCustomer', customer: payload.customer, prescription: payload.prescription });
+        const st = document.getElementById('statusMsg');
+        if (st) st.textContent += '｜☁ 已同步至 Google 試算表';
+      } catch (err) {
+        cloudMeta.pendingQueue.push(payload);
+        try { await idbPutBundle({ k: 'meta', lastSyncAt: cloudMeta.lastSyncAt, pendingQueue: cloudMeta.pendingQueue }); } catch {}
+        updateCloudBadgeUI();
+        const st = document.getElementById('statusMsg');
+        if (st) st.textContent += '｜☁ 離線暫存待同步（稍後可於雲端同步重送）';
+      }
+    }
+
+    async function flushCloudQueue() {
+      saveCloudConfigFromUI();
+      const queue = cloudMeta.pendingQueue || [];
+      if (!queue.length) { setCloudStatus('目前沒有待同步項目。'); return; }
+      const remaining = [];
+      let okCnt = 0;
+      for (let i = 0; i < queue.length; i++) {
+        setCloudStatus(`正在重送待同步佇列（${i + 1}/${queue.length}）...`);
+        try {
+          await callCloudApi({ action: 'upsertCustomer', customer: queue[i].customer, prescription: queue[i].prescription });
+          okCnt++;
+        } catch {
+          remaining.push(queue[i]);
+        }
+      }
+      cloudMeta.pendingQueue = remaining;
+      await idbPutBundle({ k: 'meta', lastSyncAt: cloudMeta.lastSyncAt, pendingQueue: remaining });
+      updateCloudBadgeUI();
+      setCloudStatus(remaining.length ? `已補傳 ${okCnt} 筆，尚有 ${remaining.length} 筆待重試。` : `待同步佇列 ${okCnt} 筆已全部同步至 Google 試算表！`, remaining.length > 0);
+    }
+
+    function formatGenderLabel(g) {
+      const code = String(g || '3').trim().charAt(0);
+      if (code === '1') return '1 男';
+      if (code === '2') return '2 女';
+      return '3 君';
+    }
+    function customerRowToObj(r) {
+      if (!r) return null;
+      return {
+        cid: r[0] || '', name: r[1] || '', gender: r[2] || '3',
+        birth: r[3] || '', phone: r[4] || '', mobile: r[5] || '',
+        email: r[6] || '', addr: r[7] || '', area: r[8] || 'ABCDEFGHIJKLMN',
+        custCode: r[9] || '', vip: r[10] || '',
+        firstVisit: r[11] || '', lastVisit: r[11] || ''
+      };
+    }
+    function customerRowToSaleView(r) {
+      const c = customerRowToObj(r);
+      const rxList = (c.cid && RX_BY_CID.has(c.cid)) ? RX_BY_CID.get(c.cid).map(rxRowToHistoryObj) : [];
+      return {
+        orderNo: rxList[0]?.orderNo || '', date: rxList[0]?.date || c.firstVisit || '', expectedPickup: '', pickupDate: '',
+        cid: c.cid, custCode: c.custCode, vip: c.vip, points: 0,
+        email: c.email, area: c.area, firstVisit: c.firstVisit, lastVisit: rxList[0]?.date || c.lastVisit,
+        name: c.name, gender: c.gender, birth: c.birth, phone: c.phone, mobile: c.mobile, addr: c.addr,
+        total: 0, paid: 0, balance: 0, depositCash: 0, depositCard: 0, creditUsed: 0, discount: 0,
+        staff: '', optometrist: rxList[0]?.optometrist || '', gift: '', pickedUp: false, settled: false, reviewed: false, linked: false,
+        items: [], rxHistory: rxList, _isMasterCustomer: true
+      };
+    }
+    function findMasterCustomer({ cid = '', name = '', birth = '', phone = '', mobile = '' }) {
+      if (cid && CUST_INDEX.byCid.has(cid)) return customerRowToObj(CUST_INDEX.byCid.get(cid));
+      if (mobile && CUST_INDEX.byMobile.has(mobile)) return customerRowToObj(CUST_INDEX.byMobile.get(mobile));
+      if (phone && CUST_INDEX.byPhone.has(phone)) return customerRowToObj(CUST_INDEX.byPhone.get(phone));
+      if (name && CUST_INDEX.byName.has(name)) {
+        const list = CUST_INDEX.byName.get(name);
+        if (birth) {
+          const exact = list.find(r => (r[3] || '') === birth);
+          if (exact) return customerRowToObj(exact);
+        }
+        return customerRowToObj(list[0]);
+      }
+      if (birth) {
+        for (let i = 0; i < CUSTOMER_SEED.length; i++) {
+          if ((CUSTOMER_SEED[i][3] || '') === birth) return customerRowToObj(CUSTOMER_SEED[i]);
+        }
+      }
+      return null;
+    }
+    function isFrameCat(cat) {
+      const c = String(cat || '').trim().toUpperCase();
+      return c === 'A' || c === 'G';
+    }
+
+    function deductFrameBarcodeFromStock(item) {
+      if (!item || !isFrameCat(item.cat)) return null;
+      const code = String(item.barcode || '').trim();
+      if (!code) return null;
+      const idx = (db.barcodes || []).findIndex(b => String(b.code || '').trim() === code);
+      if (idx < 0) return null;
+      const removed = db.barcodes[idx];
+      item._barcodeSnap = JSON.parse(JSON.stringify(removed));
+      db.barcodes.splice(idx, 1);
+      return code;
+    }
+
+    function restoreFrameBarcodeToStock(item, sale = null) {
+      if (!item || !isFrameCat(item.cat)) return null;
+      const code = String(item.barcode || '').trim();
+      if (!code) return null;
+      const exists = (db.barcodes || []).some(b => String(b.code || '').trim() === code);
+      if (exists) return null;
+      if (item._barcodeSnap) {
+        const restored = JSON.parse(JSON.stringify(item._barcodeSnap));
+        restored.code = code;
+        restored.inStock = true;
+        db.barcodes.push(restored);
+        return code;
+      }
+      for (const po of (db.purchases || [])) {
+        const hitIdx = (po.items || []).findIndex(x => String(x.barcode || '').trim() === code);
+        if (hitIdx >= 0) {
+          db.barcodes.push(buildBarcodeFromPurchaseItem(po, po.items[hitIdx], hitIdx, '銷貨回補'));
+          return code;
+        }
+      }
+      const cat = String(item.cat || 'A').trim().toUpperCase();
+      const costVal = Number(item.cost || 0);
+      const listVal = Number(item.listPrice || item.price || 0);
+      db.barcodes.push({
+        code, customCode: item.customCode || '', seq: '1 一般庫存',
+        category: `${cat} ${AA_CAT_MAP[cat] || '鏡架'}`,
+        name: item.vendor || '', brand: item.brand || '', box: '',
+        desc: item.desc || '', power: item.power || item.sph || '', cyl: item.ratio || item.cyl || '', add: item.add || '',
+        cost: costVal ? String(costVal) : '********', listPrice: listVal.toFixed(2),
+        price: '0.00', transfer: '0.00', qty: 1, amount: costVal, inStock: true, company: '01 職人眼鏡',
+        logs: [[sale?.date || opDate || '01151226', '銷貨異動回補', cat, item.seq || '0001', costVal ? String(costVal) : '********', '', '', '01', '職人眼鏡', '', '']]
+      });
+      return code;
+    }
+
+    function buildBarcodeFromPurchaseItem(po, it, idx = 0, extraLogSource = null) {
+      const cat = String(it.cat || 'A').trim().toUpperCase();
+      const code = String(it.barcode || '').trim();
+      const qty = Math.max(1, Number(it.qty || 1));
+      const cost = Number(it.cost || 0);
+      const listPrice = Number(it.listPrice || 0);
+      const amount = cost * qty;
+      const logs = [[po.date || '01151226', po.type || '一般進貨', cat || 'A', String(idx + 1).padStart(4, '0'), String(cost), '', '', '01', '職人眼鏡', '', '']];
+      if (extraLogSource) {
+        logs.push([po.date || '01151226', extraLogSource, cat || 'A', String(idx + 1).padStart(4, '0'), String(cost), '', '', '01', '職人眼鏡', '', '']);
+      }
+      return {
+        code, customCode: it.customCode || '', seq: '1 一般庫存',
+        category: `${cat || 'A'} ${AA_CAT_MAP[cat] || '鏡架'}`,
+        name: po.vendor || '', brand: it.brand || '', box: '',
+        desc: it.desc || '', power: it.power || '', cyl: it.cyl || '', add: it.add || '',
+        cost: String(cost || '********'), listPrice: listPrice.toFixed(2),
+        price: '0.00', transfer: '0.00', qty, amount, inStock: true, company: '01 職人眼鏡',
+        purchaseOrderNo: po.orderNo || '',
+        logs
+      };
+    }
+
+    function findSoldBarcodesForPurchase(po) {
+      const poCodes = new Set((po?.items || []).map(it => String(it.barcode || '').trim()).filter(Boolean));
+      if (!poCodes.size) return [];
+      const hits = [];
+      (db.sales || []).forEach(s => {
+        (s.items || []).forEach(it => {
+          const code = String(it.barcode || '').trim();
+          if (code && poCodes.has(code)) hits.push({ code, orderNo: s.orderNo || '', name: s.name || '' });
+        });
+      });
+      return hits;
+    }
+
+    function rollbackPurchaseBarcodes(po) {
+      const poCodes = new Set((po?.items || []).map(it => String(it.barcode || '').trim()).filter(Boolean));
+      const removedCodes = [];
+      db.barcodes = (db.barcodes || []).filter(b => {
+        const code = String(b.code || '').trim();
+        const matchByCode = code && poCodes.has(code);
+        const matchByOrder = Boolean(po?.orderNo && b.purchaseOrderNo && b.purchaseOrderNo === po.orderNo);
+        if (matchByCode || matchByOrder) {
+          if (code) removedCodes.push(code);
+          return false;
+        }
+        return true;
+      });
+      return removedCodes;
+    }
+
+    function resyncPurchaseBarcodes(po) {
+      const soldSet = new Set(findSoldBarcodesForPurchase(po).map(h => h.code));
+      const addedCodes = [];
+      (po?.items || []).forEach((it, idx) => {
+        const code = String(it.barcode || '').trim();
+        if (!code || soldSet.has(code)) return;
+        const exists = (db.barcodes || []).some(b => String(b.code || '').trim() === code);
+        if (!exists) {
+          db.barcodes.push(buildBarcodeFromPurchaseItem(po, it, idx, '審核重新入庫'));
+          addedCodes.push(code);
+        }
+      });
+      return addedCodes;
+    }
+
+    function getAAFilteredPurchases() {
+      const baseList = aaSelectedVendor
+        ? db.purchases.filter(p => (aaSelectedVendor.code && p.vendorCode === aaSelectedVendor.code) || (aaSelectedVendor.name && p.vendor === aaSelectedVendor.name))
+        : db.purchases;
+      return baseList.filter(p => {
+        if (opCat === 'unreviewed' && p.reviewed) return false;
+        if (opCat === 'reviewed' && !p.reviewed) return false;
+        if (aaFilterActive && aaQueryCond.trim()) {
+          const q = aaQueryCond.trim();
+          if (aaQueryMode === 'order') return (p.orderNo || '').includes(q);
+          if (aaQueryMode === 'barcode') return (p.items || []).some(it => (it.barcode || '').includes(q));
+          return (p.date || '').includes(q);
+        }
+        return true;
+      });
+    }
+
+    function getAAFlatEntries(list = getAAFilteredPurchases()) {
+      const entries = [];
+      list.forEach((p, pIdx) => {
+        const items = (p.items && p.items.length) ? p.items : [emptyPurchaseItem('0001')];
+        items.forEach((it, iIdx) => entries.push({ purchase: p, item: it, purchaseIdx: pIdx, itemIdx: iIdx }));
+      });
+      return entries;
+    }
+
+    function getSelectedAAPurchase() {
+      const list = getAAFilteredPurchases();
+      const entries = getAAFlatEntries(list);
+      return entries[selIdx]?.purchase || list[0] || null;
+    }
+
+    function hasOpenModal() {
+      return ['cloudModal','backupModal','staffModal','vendorModal','recentModal'].some(id => document.getElementById(id)?.classList.contains('open'));
+    }
+
+    function closeTopOpenModal() {
+      if (document.getElementById('cloudModal')?.classList.contains('open')) { closeCloudModal(); return true; }
+      if (document.getElementById('backupModal')?.classList.contains('open')) { closeBackupModal(); return true; }
+      if (document.getElementById('staffModal')?.classList.contains('open')) { closeStaffModal(); document.getElementById('ab_staff')?.focus(); return true; }
+      if (document.getElementById('vendorModal')?.classList.contains('open')) { closeVendorModal(); document.getElementById('aa_vendor_inp')?.focus(); return true; }
+      if (document.getElementById('recentModal')?.classList.contains('open')) { closeRecentModal(); return true; }
+      return false;
+    }
 
     function setHint(msg) {
-      abHint = msg;
+      if (curView === 'A_A') aaHint = msg; else abHint = msg;
       const el = document.getElementById('statusMsg');
       if (el) el.textContent = msg;
-      const box = document.getElementById('abHintBox');
+      const box = document.getElementById(curView === 'A_A' ? 'aaHintBox' : 'abHintBox');
       if (box) box.textContent = msg;
     }
 
@@ -510,8 +1262,8 @@
     }
     function resetSeedAll() {
       if (!confirm('要將資料還原為預設值嗎？')) return;
-      db = cloneSeed(); curTop = 'B'; curView = 'B_A'; baMode = 'query'; selIdx = 0; bfSearched = false; abNewDraft = null;
-      saveDB('已還原預設資料。'); renderWin();
+      db = cloneSeed(); curTop = 'B'; curView = 'B_A'; baMode = 'query'; baMatchedSales = null; selIdx = 0; bfSearched = false; abNewDraft = null; abEditDraft = null; aaNewDraft = null; aaSelectedVendor = null; bdComputed = false; bdRows = [];
+      saveDB('已還原預設資料（B-D、B-E 帳目已清空）。'); renderWin();
     }
     function renderTopMenu() {
       document.getElementById('topMenuBar').innerHTML = TOP_MENUS.map(([k, lbl]) =>
@@ -534,9 +1286,15 @@
       showStartupSplash = false;
       if (id === 'G_BACKUP') return openBackupModal();
       curView = id; curTop = Object.keys(SUB_MENUS).find(k => SUB_MENUS[k].some(x => x[0] === id)) || id.split('_')[0];
-      selIdx = 0; baRxIdx = 0; opCat = 'all'; opFilterByDate = false; bfSearched = false; abNewDraft = null;
+      selIdx = 0; baRxIdx = 0; opCat = 'all'; opFilterByDate = false; bfSearched = false;
+      abNewDraft = (id === 'A_B') ? createEmptyABDraft() : null;
+      abEditDraft = null; aaNewDraft = null; aaFilterActive = false; baMatchedSales = null; bdComputed = false;
+      if (id === 'A_B') abHint = HINT_CUST;
+      if (id === 'A_A') aaHint = HINT_AA_VENDOR;
       baMode = id === 'B_A' ? 'query' : 'home'; baSubTab = 'browse';
-      renderTopMenu(); renderSide(); renderWin();
+      renderTopMenu(); renderSide(); renderWin(); initLocalPiiCache();
+      if (id === 'A_B') setTimeout(() => document.getElementById('ab_name')?.focus(), 0);
+      if (id === 'B_A') setTimeout(() => document.getElementById('ba_mobile')?.focus(), 0);
     }
     function renderTools() {
       if (showStartupSplash) { document.getElementById('toolStrip').innerHTML = ''; return; }
@@ -581,12 +1339,477 @@
       renderWin();
     }
 
-    function openBackupModal() { document.getElementById('backupMsg').textContent = '請設定備份資料要儲存的路徑。'; document.getElementById('backupModal').classList.add('open'); }
+    function openStaffModal() {
+      staffPickIdx = 0;
+      const kw = document.getElementById('staffPickKw');
+      if (kw) kw.value = '';
+      document.getElementById('staffModal').classList.add('open');
+      renderStaffModal();
+      setTimeout(() => kw?.focus(), 0);
+    }
+    function closeStaffModal() { document.getElementById('staffModal').classList.remove('open'); }
+    function renderStaffModal() {
+      const q = (document.getElementById('staffPickKw')?.value || '').trim().toLowerCase();
+      staffPickList = q ? db.staff.filter(r => r.join(' ').toLowerCase().includes(q)) : db.staff;
+      if (staffPickIdx >= staffPickList.length) staffPickIdx = Math.max(0, staffPickList.length - 1);
+      document.getElementById('staffPickBody').innerHTML = `
+        <div class="grid-wrap"><table class="locked-grid">
+          <colgroup><col style="width:90px"><col style="width:90px"><col style="width:130px"><col style="width:140px"><col style="width:150px"></colgroup>
+          <thead><tr><th>員工編號</th><th>權限群組</th><th>員工姓名</th><th>英文名字</th><th>手機號碼</th></tr></thead>
+          <tbody>${staffPickList.map((r, i) => `
+            <tr class="${i===staffPickIdx?'sel':''}" onclick="staffPickIdx=${i};renderStaffModal()" ondblclick="staffPickIdx=${i};pickStaffModal()">
+              <td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[5]}</td>
+            </tr>`).join('') || '<tr><td colspan="5">無員工資料</td></tr>'}
+          </tbody>
+        </table></div>`;
+      document.getElementById('staffPickPos').textContent = `位置：${staffPickList.length ? staffPickIdx + 1 : 0}/${staffPickList.length}`;
+    }
+    function pickStaffModal() {
+      const row = staffPickList[staffPickIdx];
+      if (!row || !abNewDraft) return;
+      abNewDraft.staff = row[0] || '';
+      abNewDraft.optometrist = row[2] || abNewDraft.optometrist;
+      closeStaffModal();
+      renderWin();
+      setTimeout(() => {
+        const st = document.getElementById('ab_staff');
+        st?.focus();
+      }, 0);
+      setHint(`已選取員工：${row[0]} ${row[2] || ''}`);
+    }
+
+    function generateSequentialBarcode10(reservedSet = null) {
+      const used = new Set([
+        ...(db.barcodes || []).map(b => String(b.code || '').trim()),
+        ...(db.purchases || []).flatMap(p => (p.items || []).map(it => String(it.barcode || '').trim())),
+        ...(reservedSet ? Array.from(reservedSet) : [])
+      ]);
+      let maxNum = 55161;
+      used.forEach(code => {
+        if (/^\d{10}$/.test(code)) {
+          const n = Number(code);
+          if (n > maxNum) maxNum = n;
+        }
+      });
+      let nextNum = maxNum + 1;
+      while (used.has(String(nextNum).padStart(10, '0'))) nextNum += 1;
+      const nextCode = String(nextNum).padStart(10, '0');
+      if (reservedSet) reservedSet.add(nextCode);
+      return nextCode;
+    }
+
+    function openVendorModal() {
+      vendorPickIdx = 0;
+      const kw = document.getElementById('vendorPickKw');
+      if (kw) kw.value = '';
+      document.getElementById('vendorModal').classList.add('open');
+      renderVendorModal();
+      setTimeout(() => kw?.focus(), 0);
+    }
+    function closeVendorModal() { document.getElementById('vendorModal').classList.remove('open'); }
+    function renderVendorModal() {
+      const q = (document.getElementById('vendorPickKw')?.value || '').trim().toLowerCase();
+      vendorPickList = q ? db.vendors.filter(r => r.join(' ').toLowerCase().includes(q)) : db.vendors;
+      if (vendorPickIdx >= vendorPickList.length) vendorPickIdx = Math.max(0, vendorPickList.length - 1);
+      const rows = vendorPickList.map(r => [r[0], r[1], r[2], r[3] ? '✓' : '']);
+      document.getElementById('vendorPickBody').innerHTML = `
+        <div class="grid-wrap"><table class="locked-grid">
+          <colgroup><col style="width:130px"><col style="width:200px"><col style="width:180px"><col style="width:70px"></colgroup>
+          <thead><tr><th>廠商編號</th><th>廠商名稱</th><th>廠商簡稱</th><th>新連線</th></tr></thead>
+          <tbody>${rows.map((r, i) => `
+            <tr class="${i===vendorPickIdx?'sel':''}" onclick="vendorPickIdx=${i};renderVendorModal()" ondblclick="vendorPickIdx=${i};pickVendorModal()">
+              <td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td>
+            </tr>`).join('') || '<tr><td colspan="4">無資料</td></tr>'}
+          </tbody>
+        </table></div>`;
+      document.getElementById('vendorPickPos').textContent = `位置：${vendorPickList.length ? vendorPickIdx + 1 : 0}/${vendorPickList.length}`;
+    }
+    function enterVendorPurchases(vendorRow) {
+      const code = (vendorRow?.[0] || '').trim();
+      const name = (vendorRow?.[2] || vendorRow?.[1] || '').trim();
+      aaSelectedVendor = { code, name };
+      aaNewDraft = createEmptyAADraft();
+      aaNewDraft.vendorCode = code;
+      aaNewDraft.vendor = name;
+      closeVendorModal();
+      setHint(`已進入「${name}」進貨紀錄，請輸入進貨日期、類別、數量、品牌、商品內容後按儲存。`);
+      renderWin();
+      setTimeout(() => document.getElementById('aa_cat_0')?.focus(), 0);
+    }
+    function pickVendorModal() {
+      const row = vendorPickList[vendorPickIdx];
+      if (!row) return;
+      enterVendorPurchases(row);
+    }
+
+    function createEmptyAADraft() {
+      const items = Array.from({ length: INITIAL_AB_ITEMS }, (_, i) => emptyPurchaseItem(String(i + 1).padStart(4, '0')));
+      return {
+        orderNo: '',
+        vendorCode: aaSelectedVendor?.code || '',
+        vendor: aaSelectedVendor?.name || '',
+        date: '01151226',
+        type: '1 一般進貨',
+        qty: 0, amount: 0, reviewed: false,
+        items
+      };
+    }
+    function recalcAATotals() {
+      if (!aaNewDraft) return;
+      const filled = (aaNewDraft.items || []).filter(it => (it.cat||'').trim() || (it.barcode||'').trim() || (it.desc||'').trim() || (it.brand||'').trim() || Number(it.cost||0) > 0);
+      aaNewDraft.qty = filled.reduce((s, it) => s + Math.max(1, Number(it.qty || 1)), 0);
+      aaNewDraft.amount = filled.reduce((s, it) => s + Number(it.cost || 0) * Math.max(1, Number(it.qty || 1)), 0);
+    }
+    function copyPrevAAItem(idx) {
+      if (!aaNewDraft || !aaNewDraft.items) return;
+      const targetIdx = typeof idx === 'number' && idx >= 0
+        ? idx
+        : aaNewDraft.items.findIndex(it => !it.cat && !it.barcode && !it.desc && !it.brand);
+      if (targetIdx > 0) {
+        const src = aaNewDraft.items[targetIdx - 1];
+        aaNewDraft.items[targetIdx] = { ...src, barcode:'', startBar:'', endBar:'', seq: String(targetIdx + 1).padStart(4, '0') };
+      } else if (aaNewDraft.items.length < MAX_AB_ITEMS) {
+        const src = aaNewDraft.items[aaNewDraft.items.length - 1];
+        aaNewDraft.items.push({ ...src, barcode:'', startBar:'', endBar:'', seq: String(aaNewDraft.items.length + 1).padStart(4, '0') });
+      }
+      recalcAATotals();
+      setHint('F2：已拷貝上筆進貨明細（儲存時依序產出 10 位數條碼）。');
+      renderWin();
+    }
+    function saveAADraft() {
+      if (!aaNewDraft) return;
+      const d = aaNewDraft;
+      const orderNo = (d.orderNo || '').trim() || ('PO' + String(Date.now()).slice(-6));
+      const generatedCodes = [];
+      const reservedCodes = new Set();
+      const poMeta = {
+        orderNo,
+        vendorCode: d.vendorCode || '',
+        vendor: (d.vendor || '').trim(),
+        date: (d.date || '01151226').trim(),
+        type: d.type || '1 一般進貨'
+      };
+      const items = (d.items || [])
+        .filter(it => (it.cat||'').trim() || (it.barcode||'').trim() || (it.desc||'').trim() || (it.brand||'').trim() || Number(it.cost||0) > 0)
+        .map((it, i) => {
+          const cat = (it.cat || '').trim().toUpperCase();
+          const code = (it.barcode || '').trim() || generateSequentialBarcode10(reservedCodes);
+          generatedCodes.push(code);
+          const qty = Math.max(1, Number(it.qty || 1));
+          const cost = Number(it.cost || 0);
+          const listPrice = Number(it.listPrice || 0);
+          const amount = cost * qty;
+          const normalized = { ...it, seq: String(i + 1).padStart(4, '0'), cat, catLabel: AA_CAT_MAP[cat] || it.catLabel || '', qty, barcode: code, startBar: code, endBar: code, cost, listPrice, amount };
+          db.barcodes.push(buildBarcodeFromPurchaseItem(poMeta, normalized, i));
+          return normalized;
+        });
+
+      const record = {
+        ...poMeta,
+        qty: items.reduce((s, it) => s + Number(it.qty || 1), 0),
+        amount: items.reduce((s, it) => s + Number(it.cost || 0) * Number(it.qty || 1), 0),
+        reviewed: Boolean(d.reviewed),
+        stockSynced: true,
+        items
+      };
+      db.purchases.unshift(record);
+      selIdx = 0; aaNewDraft = null; aaHint = HINT_AA_VENDOR;
+      saveDB(`已儲存進貨單 ${record.orderNo}（已入庫至 B-C），依序產出條碼：${generatedCodes.join(', ') || '無'}`);
+      renderWin();
+    }
+
+    function computeBDJournal() {
+      const sDate = (bdStartDate || '').trim();
+      const eDate = (bdEndDate || sDate || '').trim();
+      const inRange = (d) => {
+        const v = String(d || '').trim();
+        if (!v) return false;
+        if (sDate && eDate) return v >= sDate && v <= eDate;
+        return v === (sDate || eDate);
+      };
+      const rows = [];
+      let cash = 0, card = 0, credit = 0, disc = 0;
+      (db.sales || []).forEach(s => {
+        if (!inRange(s.date)) return;
+        const c = Number(s.depositCash || 0);
+        const k = Number(s.depositCard || 0);
+        const cr = Number(s.creditUsed || 0);
+        const di = Number(s.discount || 0);
+        cash += c; card += k; credit += cr; disc += di;
+        if (c > 0) rows.push(['一般訂金收現', s.date, s.orderNo, `${s.name || ''} 總售價：${Number(s.total||0).toFixed(2)}`, c]);
+        if (k > 0) rows.push(['一般訂金刷卡', s.date, s.orderNo, `${s.name || ''} 總售價：${Number(s.total||0).toFixed(2)}`, k]);
+      });
+      (db.retails || []).forEach(r => {
+        if (!inRange(r.date)) return;
+        const c = Number(r.paid || 0);
+        const k = Number(r.card || 0);
+        const cr = Number(r.credit || 0);
+        const di = Number(r.discount || 0);
+        cash += c; card += k; credit += cr; disc += di;
+        rows.push(['零售收款', r.date, r.orderNo, `零售件數：${r.qty || 1}`, c + k]);
+      });
+      bdRows = rows;
+      bdSummary = { cash, card, credit, disc };
+      bdComputed = true;
+    }
+
+    function renderBDView() {
+      if (curTab === 'detail' && !bdComputed) computeBDJournal();
+      const sumTotal = bdSummary.cash + bdSummary.card + bdSummary.credit;
+      const rows = curTab === 'detail' ? bdRows : db.journal;
+      return `
+        <div class="bd-head">
+          <div class="op-cat">
+            <div style="color:var(--olive-dark);font-weight:700;">查詢方式及條件設定</div>
+            <div>公司代號：<b>01</b> 職人眼鏡</div>
+            <div>查詢日期：<input class="op-date-inp" style="width:62px" value="${bdStartDate}" oninput="bdStartDate=this.value.trim()"/> 至 <input class="op-date-inp" style="width:62px" value="${bdEndDate}" oninput="bdEndDate=this.value.trim()"/></div>
+            <div style="display:flex;gap:4px;margin-top:2px;">
+              <button class="tech-btn" onclick="computeBDJournal();curTab='detail';renderWin()">重查</button>
+              <button class="tech-btn" onclick="bdComputed=false;bdRows=[];bdSummary={cash:0,card:0,credit:0,disc:0};curTab='browse';renderWin()">取消</button>
+            </div>
+          </div>
+          <div class="bd-matrix">
+            <div></div><div><b>定金</b></div><div><b>取件</b></div><div><b>零售</b></div><div><b>退支</b></div>
+            <div>現金帳：</div><div>(${bdSummary.cash})</div><div>(0)</div><div>(0)</div><div>(0)</div>
+            <div>刷卡帳：</div><div>(${bdSummary.card})</div><div>(0)</div><div>(0)</div><div>(0)</div>
+            <div>貴賓卡抵扣：</div><div>(${bdSummary.credit})</div><div>(0)</div><div>(0)</div><div>(0)</div>
+          </div>
+          <div class="op-right">
+            <div>單筆抵扣：<b>${bdSummary.credit}</b></div>
+            <div>刷卡折讓：<b>${bdSummary.disc}</b></div>
+            <div>現金+刷卡：<b>${bdSummary.cash + bdSummary.card}</b></div>
+            <div>現金+刷卡+抵扣：<b>${sumTotal}</b></div>
+            <button class="tech-btn" onclick="db.journal=[];bdRows=[];saveDB('已清空日記表無效資料。');renderWin()">清空無效資料</button>
+          </div>
+        </div>
+        ${renderGrid(['科目名稱','日期','單號','摘要','金額'], ['120px','85px','95px','400px','85px'], rows)}`;
+    }
+
+    function renderAAView() {
+      const list = getAAFilteredPurchases();
+      const entries = getAAFlatEntries(list);
+      if (!aaNewDraft && selIdx >= entries.length) selIdx = Math.max(0, entries.length - 1);
+      const activePO = entries[selIdx]?.purchase || list[0] || null;
+
+      const d = aaNewDraft || {
+        orderNo: activePO?.orderNo || '',
+        vendorCode: aaSelectedVendor?.code || activePO?.vendorCode || '',
+        vendor: aaSelectedVendor?.name || activePO?.vendor || '',
+        date: activePO?.date || '01151226',
+        type: activePO?.type || '1 一般進貨',
+        reviewed: Boolean(activePO?.reviewed),
+        stockSynced: activePO ? (activePO.stockSynced !== false) : true,
+        items: activePO?.items || []
+      };
+
+      const totalQty = list.reduce((s, p) => s + Number(p.qty || 0), 0);
+      const totalAmt = list.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const unrevCnt = list.filter(p => !p.reviewed).length;
+      const revCnt = list.filter(p => p.reviewed).length;
+
+      const gridRows = aaNewDraft
+        ? (d.items || []).map((it, idx) => [
+            it.seq,
+            `<input id="aa_cat_${idx}" class="cell-inp" value="${it.cat}" placeholder="A~L" onfocus="setHint(HINT_AA_CAT)" oninput="const c=this.value.trim().toUpperCase();aaNewDraft.items[${idx}].cat=c;aaNewDraft.items[${idx}].catLabel=AA_CAT_MAP[c]||'';" onchange="const c=this.value.trim().toUpperCase();aaNewDraft.items[${idx}].cat=c;aaNewDraft.items[${idx}].catLabel=AA_CAT_MAP[c]||'';renderWin()"/>`,
+            `<input class="cell-inp" value="${it.customCode||''}" oninput="aaNewDraft.items[${idx}].customCode=this.value"/>`,
+            `<input class="cell-inp" type="number" min="1" value="${it.qty||1}" oninput="aaNewDraft.items[${idx}].qty=Math.max(1,Number(this.value||1));recalcAATotals()"/>`,
+            `<input class="cell-inp" value="${it.startBar||''}" placeholder="依序10碼" readonly/>`,
+            `<input class="cell-inp" value="${it.endBar||''}" placeholder="依序10碼" readonly/>`,
+            `<input class="cell-inp" value="${it.brand||''}" oninput="aaNewDraft.items[${idx}].brand=this.value"/>`,
+            `<input class="cell-inp" value="${it.desc||''}" oninput="aaNewDraft.items[${idx}].desc=this.value"/>`,
+            `<input class="cell-inp" value="${it.power||''}" oninput="aaNewDraft.items[${idx}].power=this.value"/>`,
+            `<input class="cell-inp" value="${it.cyl||''}" oninput="aaNewDraft.items[${idx}].cyl=this.value"/>`,
+            `<input class="cell-inp" value="${it.add||''}" oninput="aaNewDraft.items[${idx}].add=this.value"/>`,
+            `<input class="cell-inp" value="${it.note||''}" oninput="aaNewDraft.items[${idx}].note=this.value"/>`,
+            `<input class="cell-inp" type="number" value="${it.cost||0}" oninput="aaNewDraft.items[${idx}].cost=Number(this.value||0);recalcAATotals()"/>`,
+            `<input class="cell-inp" type="number" value="${it.listPrice||0}" oninput="aaNewDraft.items[${idx}].listPrice=Number(this.value||0)" onchange="if(${idx}===aaNewDraft.items.length-1&&aaNewDraft.items.length<MAX_AB_ITEMS){aaNewDraft.items.push(emptyPurchaseItem(String(aaNewDraft.items.length+1).padStart(4,'0')));renderWin();}"/>`,
+            `<input class="cell-inp" type="number" value="${it.promoPrice||0}" oninput="aaNewDraft.items[${idx}].promoPrice=Number(this.value||0)"/>`,
+            `<input class="cell-inp" type="number" value="${it.bonus||0}" oninput="aaNewDraft.items[${idx}].bonus=Number(this.value||0)"/>`,
+            `<input class="cell-inp" type="number" value="${it.cardFee||0}" oninput="aaNewDraft.items[${idx}].cardFee=Number(this.value||0)"/>`,
+            `<input class="cell-inp" value="${it.company||'01'}" oninput="aaNewDraft.items[${idx}].company=this.value"/>`,
+            `${it.companyShort||'職人眼鏡'}`
+          ])
+        : entries.map(({ purchase: p, item: it, itemIdx: i }) => [
+            `${p.orderNo}-${it.seq || String(i+1).padStart(4,'0')}`,
+            it.cat || 'A',
+            it.customCode || '',
+            it.qty || p.qty || 1,
+            it.barcode || '',
+            it.barcode || '',
+            it.brand || '',
+            it.desc || '',
+            it.power || '',
+            it.cyl || '',
+            it.add || '',
+            it.note || '',
+            it.cost ?? p.amount ?? 0,
+            it.listPrice ?? 0,
+            it.promoPrice ?? 0,
+            it.bonus ?? 0,
+            it.cardFee ?? 0,
+            '01',
+            p.vendor || '職人眼鏡'
+          ]);
+
+      const curQty = aaNewDraft ? (d.items||[]).reduce((s,it)=>s+Number(it.qty||0),0) : totalQty;
+      const curAmt = aaNewDraft ? (d.items||[]).reduce((s,it)=>s+Number(it.cost||0)*Math.max(1,Number(it.qty||1)),0) : totalAmt;
+      const aaStatusText = aaNewDraft
+        ? '新增中'
+        : (d.reviewed ? '已審核' : (d.stockSynced === false ? '退審回滾' : '未審核'));
+
+      return `
+        <div class="aa-head">
+          ${opCatBlock()}
+          <div class="op-cat">
+            <div style="color:var(--olive-dark);font-weight:700;">查詢方式</div>
+            <label><input type="radio" name="aaQMode" ${aaQueryMode==='date'?'checked':''} onclick="aaQueryMode='date'"/>進貨日期</label>
+            <label><input type="radio" name="aaQMode" ${aaQueryMode==='barcode'?'checked':''} onclick="aaQueryMode='barcode'"/>商品條碼</label>
+            <label><input type="radio" name="aaQMode" ${aaQueryMode==='order'?'checked':''} onclick="aaQueryMode='order'"/>進貨單號</label>
+          </div>
+          <div class="op-stats" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+            <div class="op-stat">查詢條件：<input class="op-date-inp" style="width:76px" value="${aaQueryCond}" oninput="aaQueryCond=this.value"/></div>
+            <div class="op-stat">單據筆數：<b>${list.length}</b></div>
+            <div class="op-stat">數量合計：<b>${totalQty}</b></div>
+            <div class="op-stat"><button class="tech-btn" onclick="aaFilterActive=true;selIdx=0;renderWin()">重查</button><button class="tech-btn" onclick="aaFilterActive=false;aaSelectedVendor=null;selIdx=0;renderWin()">取消</button></div>
+            <div class="op-stat">未審張數：<b>${unrevCnt}</b></div>
+            <div class="op-stat">已審張數：<b>${revCnt}</b></div>
+            <div class="op-stat" style="grid-column:span 3">進貨合計：<b>${totalAmt}</b></div>
+          </div>
+          <div class="op-right">
+            <span style="color:#c62828;font-weight:700;">${aaStatusText}</span>
+            <button class="tech-btn primary" onclick="openVendorModal()">F9 廠商</button>
+          </div>
+        </div>
+        <div class="op-subbar">
+          <span>進貨單號：<input class="op-date-inp" style="width:105px" value="${d.orderNo}" ${aaNewDraft?'oninput="aaNewDraft.orderNo=this.value"':'readonly'}/></span>
+          <span>廠商：<input id="aa_vendor_inp" class="op-date-inp" style="width:120px" value="${d.vendor}" placeholder="按 F9 選廠商" onfocus="setHint(HINT_AA_VENDOR)" ${aaNewDraft?'oninput="aaNewDraft.vendor=this.value"':'readonly'}/></span>
+          <span>進貨日期：<input class="op-date-inp" value="${d.date}" ${aaNewDraft?'oninput="aaNewDraft.date=this.value.trim()"':'readonly'}/></span>
+          <span>進貨類別：<b>${d.type}</b></span>
+          ${aaNewDraft ? `<button class="tech-btn" onclick="copyPrevAAItem()">F2 拷貝上筆</button>` : `<button class="tech-btn primary" onclick="aaNewDraft=createEmptyAADraft();renderWin();setTimeout(()=>document.getElementById('aa_vendor_inp')?.focus(),0)">＋新增進貨</button>`}
+        </div>
+        ${renderGrid(
+          ['項次','類別','自定條碼','數量','起始條碼','截止條碼','品牌','商品內容','度數','散光','加度','備註','成本','定價','特價','獎金','牌刷','公司','公司簡稱'],
+          ['62px','44px','76px','46px','82px','82px','68px','150px','50px','50px','46px','64px','56px','56px','56px','52px','52px','46px','84px'],
+          gridRows
+        )}
+        <div class="op-subbar" style="margin-top:5px;justify-content:space-between;">
+          <span>數量合計：<b>${curQty}</b>  金額合計：<b>${curAmt}</b></span>
+          <span style="color:#c62828;font-weight:700;">${aaHint}</span>
+        </div>
+        <div id="aaHintBox" style="display:none;">${aaHint}</div>`;
+    }
+
+    function renderBCView() {
+      const q = (document.getElementById('kw')?.value || '').trim().toLowerCase();
+      const rows = (db.barcodes || [])
+        .filter(b => !bcInStockOnly || b.inStock !== false)
+        .filter(b => !q || [b.code, b.company, b.category, b.name, b.brand, b.desc].join(' ').toLowerCase().includes(q));
+      const sumQty = rows.reduce((s, b) => s + Number(b.qty || 1), 0);
+      const sumAmt = rows.reduce((s, b) => {
+        const costVal = Number(String(b.cost || '0').replace(/[^0-9.]/g, '')) || 0;
+        return s + (Number(b.amount) || costVal * Number(b.qty || 1));
+      }, 0);
+      return `
+        <div class="op-head">
+          ${opCatBlock()}
+          <div class="op-stats" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+            <div class="op-stat">公司代號：<b>01</b> 職人眼鏡</div>
+            <div class="op-stat">庫存筆數：<b>${rows.length}</b></div>
+            <div class="op-stat">數量合計：<b>${sumQty}</b></div>
+            <div class="op-stat"><label style="display:inline-flex;align-items:center;gap:3px;"><input type="checkbox" ${bcInStockOnly?'checked':''} onchange="bcInStockOnly=this.checked;selIdx=0;renderWin()"/>僅在庫</label></div>
+            <div class="op-stat">成本合計：<b>${sumAmt}</b></div>
+            <div class="op-stat"><button class="tech-btn" onclick="openView('A_A')">回 A.A 進貨</button></div>
+          </div>
+          <div class="op-right"><button class="tech-btn" onclick="window.print()">單據列印</button></div>
+        </div>
+        ${renderGrid(
+          ['公司','商品條碼','類別','廠商','品牌','商品內容','數量','成本','定價','金額','狀態'],
+          ['82px','96px','78px','76px','76px','185px','48px','64px','68px','68px','52px'],
+          rows.map(b => {
+            const costVal = Number(String(b.cost || '0').replace(/[^0-9.]/g, '')) || 0;
+            const qtyVal = Number(b.qty || 1);
+            const amtVal = Number(b.amount) || costVal * qtyVal;
+            return [b.company||'01 職人眼鏡', b.code, b.category||'', b.name||'', b.brand||'', b.desc||'', qtyVal, b.cost||0, b.listPrice||0, amtVal, b.inStock===false?'已出庫':'在庫'];
+          })
+        )}`;
+    }
+
+    function openBackupModal() { document.getElementById('backupMsg').textContent = '請設定備份資料要儲存的路徑。'; document.getElementById('backupModal').classList.add('open'); setTimeout(() => document.getElementById('backupPath')?.focus(), 0); }
     function closeBackupModal() { document.getElementById('backupModal').classList.remove('open'); }
     function confirmBackup() {
       const p = (document.getElementById('backupPath').value || '').trim();
       if (!p) { document.getElementById('backupMsg').textContent = '請設定備份資料要儲存的路徑。'; return; }
       exportAll(); closeBackupModal(); saveDB(`已匯出本機 JSON 備份（參考路徑：${p}）。`);
+    }
+
+    function runBAQueryMatch(fromEnter = false) {
+      const normQ = (id) => (document.getElementById(id)?.value || '').trim().replace(/^%/, '').toLowerCase();
+      const qCid = normQ('ba_cid');
+      const qCode = normQ('ba_code');
+      const qVip = normQ('ba_vip');
+      const qName = normQ('ba_name');
+      const qBirth = normQ('ba_birth');
+      const qPhone = normQ('ba_phone');
+      const qMobile = normQ('ba_mobile');
+      const qOrder = normQ('ba_order');
+
+      const hasCond = Boolean(qCid || qCode || qVip || qName || qBirth || qPhone || qMobile || qOrder);
+      const salesMatches = hasCond
+        ? db.sales.filter(s =>
+            (!qCid || String(s.cid || '').toLowerCase().includes(qCid)) &&
+            (!qCode || String(s.custCode || '').toLowerCase().includes(qCode)) &&
+            (!qVip || String(s.vip || '').toLowerCase().includes(qVip)) &&
+            (!qName || String(s.name || '').toLowerCase().includes(qName)) &&
+            (!qBirth || String(s.birth || '').toLowerCase().includes(qBirth)) &&
+            (!qPhone || String(s.phone || '').toLowerCase().includes(qPhone)) &&
+            (!qMobile || String(s.mobile || '').toLowerCase().includes(qMobile)) &&
+            (!qOrder || String(s.orderNo || '').toLowerCase().includes(qOrder))
+          )
+        : db.sales.slice();
+
+      const MAX_SHOW = 300;
+      const matches = salesMatches.slice();
+      let totalFound = salesMatches.length;
+
+      if (!qOrder) {
+        const seenSalesCids = new Set(salesMatches.map(s => String(s.cid || '').trim()).filter(Boolean));
+        for (let i = 0; i < CUSTOMER_SEED.length; i++) {
+          const r = CUSTOMER_SEED[i];
+          const cid = (r[0] || '');
+          if (seenSalesCids.has(cid)) continue;
+          if (hasCond) {
+            if (qCid && !cid.toLowerCase().includes(qCid)) continue;
+            if (qName && !(r[1] || '').toLowerCase().includes(qName)) continue;
+            if (qBirth && !(r[3] || '').toLowerCase().includes(qBirth)) continue;
+            if (qPhone && !(r[4] || '').toLowerCase().includes(qPhone)) continue;
+            if (qMobile && !(r[5] || '').toLowerCase().includes(qMobile)) continue;
+            if (qCode && !(r[9] || '').toLowerCase().includes(qCode)) continue;
+            if (qVip && !(r[10] || '').toLowerCase().includes(qVip)) continue;
+          }
+          totalFound++;
+          if (matches.length < MAX_SHOW) matches.push(customerRowToSaleView(r));
+          if (fromEnter && hasCond && matches.length >= 1 && totalFound >= 2) break;
+        }
+      }
+
+      if (!matches.length) {
+        baMatchedSales = []; selIdx = 0; baMode = 'detail'; baSubTab = 'tx';
+        renderWin([]);
+        document.getElementById('statusMsg').textContent = '查無符合條件的客戶或銷貨紀錄。';
+        return;
+      }
+      baMatchedSales = fromEnter && hasCond ? [matches[0]] : matches.slice(0, MAX_SHOW);
+      selIdx = 0; baMode = 'detail'; baSubTab = (baMatchedSales[0]._isMasterCustomer && !fromEnter) ? 'browse' : 'tx';
+      renderWin(baMatchedSales);
+      const first = baMatchedSales[0];
+      const label = first.orderNo ? `${first.orderNo}（${first.name || ''}）` : `${first.cid}（${first.name || ''}）`;
+      if (fromEnter && hasCond) {
+        document.getElementById('statusMsg').textContent = `已帶入符合條件的當筆資料：${label}${totalFound > 1 ? '（另有其他符合筆數，按「提取」可瀏覽清單）' : ''}`;
+      } else if (totalFound > MAX_SHOW) {
+        document.getElementById('statusMsg').textContent = `共符合 ${totalFound} 筆客戶資料（畫面顯示前 ${MAX_SHOW} 筆，請輸入條件縮小範圍）。`;
+      } else {
+        document.getElementById('statusMsg').textContent = `已提取 ${totalFound} 筆資料：目前為 ${label}`;
+      }
     }
 
     function onToolBA(t) {
@@ -597,14 +1820,15 @@
         if (t === '重查' || t === '取消') { bfSearched = false; const el = document.getElementById('bfCodeInp'); if (el) el.value = ''; renderWin(); return; }
         return;
       }
-      if (t === '重查' || t === '取消') { baMode = 'query'; baSubTab = 'browse'; resetCurrentView(); return; }
-      if (t === '提取') { selIdx = 0; baMode = 'detail'; renderWin(db.sales); document.getElementById('statusMsg').textContent = `提取完成：共 ${db.sales.length} 筆。`; return; }
+      if (t === '重查' || t === '取消') { baMode = 'query'; baSubTab = 'browse'; baMatchedSales = null; resetCurrentView(); return; }
+      if (t === '提取') { runBAQueryMatch(false); return; }
       if (['首筆','上筆','下筆','末筆','調減','調加'].includes(t)) {
-        const n = db.sales.length; if (!n) return;
+        const source = Array.isArray(baMatchedSales) ? baMatchedSales : db.sales;
+        const n = source.length; if (!n) return;
         if (t === '首筆') selIdx = 0; if (t === '末筆') selIdx = n - 1;
         if (t === '上筆' || t === '調減') selIdx = Math.max(0, selIdx - 1);
         if (t === '下筆' || t === '調加') selIdx = Math.min(n - 1, selIdx + 1);
-        baMode = 'detail'; renderWin(db.sales);
+        baRxIdx = 0; baMode = 'detail'; renderWin(source);
       }
     }
 
@@ -629,13 +1853,25 @@
         const nextSeq = String(abNewDraft.items.length + 1).padStart(4, '0');
         abNewDraft.items.push(emptyItem(nextSeq));
         renderWin();
-        if (focusNext) {
-          setTimeout(() => {
-            const nextCat = document.getElementById(`ab_cat_${idx + 1}`);
-            if (nextCat) nextCat.focus();
-          }, 0);
-        }
+        if (focusNext) setTimeout(() => document.getElementById(`ab_cat_${idx + 1}`)?.focus(), 0);
+      } else if (focusNext && idx + 1 < abNewDraft.items.length) {
+        setTimeout(() => document.getElementById(`ab_cat_${idx + 1}`)?.focus(), 0);
       }
+    }
+
+    function onPriceDoubleEnter(e, rowIdx) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const now = Date.now();
+      if (lastPriceEnterRow === rowIdx && now - lastPriceEnterAt <= 1200) {
+        lastPriceEnterAt = 0;
+        lastPriceEnterRow = -1;
+        ensureNextABRow(rowIdx, true);
+        return;
+      }
+      lastPriceEnterAt = now;
+      lastPriceEnterRow = rowIdx;
+      setHint('售價已按 1 次 Enter，1.2 秒內再按 1 次 Enter 可直接換行。');
     }
 
     function onABCategoryChange(idx, rawVal) {
@@ -645,12 +1881,11 @@
       it.cat = cat;
       const catInp = document.getElementById(`ab_cat_${idx}`);
       if (catInp) catInp.value = cat;
-      if (cat === 'A') {
-        it.mode = '1';
-        it.modeLabel = MODE_MAP['1'];
+      if (isFrameCat(cat)) {
+        it.mode = '1'; it.modeLabel = MODE_MAP['1'];
         const modeInp = document.getElementById(`ab_mode_${idx}`);
         if (modeInp) modeInp.value = it.modeLabel;
-        setHint(`第 ${it.seq} 項類別為 A，處理方式已自動帶入「現有庫存」，請輸入商品條碼。`);
+        setHint(`第 ${it.seq} 項類別為 ${cat}（鏡架），處理方式已帶入「現有庫存」，儲存後將自動從庫存明細刪除該條碼。`);
       }
     }
 
@@ -697,14 +1932,56 @@
         if (!it.price && info.listPrice) it.price = info.listPrice;
         recalcABTotals();
         renderWin();
-        setTimeout(() => {
-          const descInp = document.getElementById(`ab_desc_${idx}`);
-          if (descInp) descInp.focus();
-        }, 0);
+        setTimeout(() => document.getElementById(`ab_desc_${idx}`)?.focus(), 0);
         setHint(`條碼 ${code} 已喚出商品內容：${info.desc}`);
       } else if (code) {
         setHint(`查無條碼 ${code} 對應庫存，請手動輸入商品內容。`);
       }
+    }
+
+    function onABEditCategoryChange(idx, rawVal) {
+      if (!abEditDraft || !abEditDraft.items[idx]) return;
+      const cat = (rawVal || '').trim().toUpperCase();
+      const it = abEditDraft.items[idx];
+      it.cat = cat;
+      if (isFrameCat(cat) && !it.mode) {
+        it.mode = '1'; it.modeLabel = MODE_MAP['1'];
+        const modeEl = document.getElementById(`abe_mode_${idx}`);
+        if (modeEl) modeEl.value = it.modeLabel;
+        setHint(`第 ${it.seq} 項類別為 ${cat}（鏡架），儲存修改後將同步扣減庫存條碼。`);
+      }
+    }
+
+    function onABEditBarcodeChange(idx, rawCode) {
+      if (!abEditDraft || !abEditDraft.items[idx]) return;
+      const code = (rawCode || '').trim();
+      const it = abEditDraft.items[idx];
+      it.barcode = code;
+      const info = lookupBarcodeInfo(code);
+      if (info) {
+        if (!it.desc) it.desc = info.desc;
+        if (!it.vendor) it.vendor = info.vendor;
+        if (!it.brand) it.brand = info.brand;
+        if (!it.cost) it.cost = info.cost;
+        if (!it.listPrice) it.listPrice = info.listPrice;
+        if (!it.price && info.listPrice) it.price = info.listPrice;
+        renderWin();
+        setHint(`修改項次條碼 ${code} 已帶入商品內容：${info.desc}`);
+      }
+    }
+
+    function updateABEditTotalsDom() {
+      if (!abEditDraft) return;
+      const sum = (abEditDraft.items || []).reduce((a, it) => a + Number(it.price || 0), 0);
+      const net = Math.max(0, sum - Number(abEditDraft.discount || 0));
+      const paid = Number(abEditDraft.depositCash || 0) + Number(abEditDraft.depositCard || 0) + Number(abEditDraft.creditUsed || 0);
+      const bal = Math.max(0, net - paid);
+      const sEl = document.getElementById('abe_sum_view');
+      const nEl = document.getElementById('abe_net_view');
+      const bEl = document.getElementById('abe_bal_view');
+      if (sEl) sEl.textContent = String(sum);
+      if (nEl) nEl.textContent = String(net);
+      if (bEl) bEl.textContent = String(bal);
     }
 
     function syncCustomerHeaderInputs() {
@@ -725,30 +2002,25 @@
       const phone = (document.getElementById('ab_phone')?.value ?? abNewDraft.phone ?? '').trim();
       const mobile = (document.getElementById('ab_mobile')?.value ?? abNewDraft.mobile ?? '').trim();
       abNewDraft.name = name; abNewDraft.birth = birth; abNewDraft.phone = phone; abNewDraft.mobile = mobile;
-
       if (!name && !birth && !phone && !mobile) { setHint(HINT_CUST); return; }
       const hit = db.sales.find(s =>
         (name && (s.name||'').trim() === name) ||
         (mobile && (s.mobile||'').trim() === mobile) ||
         (phone && (s.phone||'').trim() === phone) ||
         (birth && (s.birth||'').trim() === birth && (!name || (s.name||'').trim() === name))
-      );
+      ) || findMasterCustomer({ name, birth, phone, mobile });
       if (hit) {
         abNewDraft = {
-          ...abNewDraft,
-          cid: hit.cid || abNewDraft.cid,
-          name: hit.name || name,
-          gender: hit.gender ? `${hit.gender} 君` : abNewDraft.gender,
-          birth: hit.birth || birth,
-          phone: hit.phone || phone,
-          mobile: hit.mobile || mobile,
-          addr: hit.addr || '',
-          custCode: hit.custCode || '',
-          vip: hit.vip || '',
-          area: hit.area || 'ABCDEFGHIJKLMN'
+          ...abNewDraft, cid: hit.cid || abNewDraft.cid, name: hit.name || name,
+          gender: hit.gender ? formatGenderLabel(hit.gender) : abNewDraft.gender,
+          birth: hit.birth || birth, phone: hit.phone || phone, mobile: hit.mobile || mobile,
+          email: hit.email || abNewDraft.email || '',
+          addr: hit.addr || '', custCode: hit.custCode || '', vip: hit.vip || '', area: hit.area || 'ABCDEFGHIJKLMN'
         };
+        const nameInp = document.getElementById('ab_name');
+        if (nameInp && document.activeElement !== nameInp) nameInp.value = abNewDraft.name;
         syncCustomerHeaderInputs();
-        setHint(`${force ? '[F8強制重查] ' : ''}已指定舊客戶，電腦編號即時顯示：${abNewDraft.cid}`);
+        setHint(`${force ? '[F8強制重查] ' : ''}已指定舊客戶，電腦編號即時顯示：${abNewDraft.cid}（${abNewDraft.name}）`);
       } else {
         if (!abNewDraft.cid || abNewDraft.cid === 'xxxxxxxxxxxx') abNewDraft.cid = 'NEW' + String(Date.now()).slice(-9);
         syncCustomerHeaderInputs();
@@ -761,11 +2033,16 @@
       const nextCid = prompt('F9 指定電腦編號：', abNewDraft.cid || '');
       if (nextCid === null) return;
       abNewDraft.cid = nextCid.trim() || 'xxxxxxxxxxxx';
-      const hit = db.sales.find(s => (s.cid||'').trim() === abNewDraft.cid);
+      const hit = db.sales.find(s => (s.cid||'').trim() === abNewDraft.cid) || findMasterCustomer({ cid: abNewDraft.cid });
       if (hit) {
         abNewDraft.name = hit.name || abNewDraft.name; abNewDraft.phone = hit.phone || abNewDraft.phone;
         abNewDraft.mobile = hit.mobile || abNewDraft.mobile; abNewDraft.birth = hit.birth || abNewDraft.birth;
+        abNewDraft.gender = hit.gender ? formatGenderLabel(hit.gender) : abNewDraft.gender;
+        abNewDraft.email = hit.email || abNewDraft.email || '';
         abNewDraft.addr = hit.addr || abNewDraft.addr;
+        abNewDraft.area = hit.area || abNewDraft.area || 'ABCDEFGHIJKLMN';
+        abNewDraft.custCode = hit.custCode || abNewDraft.custCode || '';
+        abNewDraft.vip = hit.vip || abNewDraft.vip || '';
         const nameInp = document.getElementById('ab_name');
         if (nameInp) nameInp.value = abNewDraft.name;
         syncCustomerHeaderInputs();
@@ -816,10 +2093,7 @@
     function onABEnterNext(e, rowIdx = -1, isLastCol = false) {
       if (e.key !== 'Enter') return;
       e.preventDefault();
-      if (isLastCol && rowIdx >= 0) {
-        ensureNextABRow(rowIdx, true);
-        return;
-      }
+      if (isLastCol && rowIdx >= 0) { ensureNextABRow(rowIdx, true); return; }
       const inputs = Array.from(document.querySelectorAll('#abFormScope input:not([readonly])'));
       const i = inputs.indexOf(e.target);
       if (i >= 0 && i < inputs.length - 1) inputs[i + 1].focus();
@@ -830,10 +2104,7 @@
       const d = abNewDraft;
       const name = (document.getElementById('ab_name')?.value ?? d.name ?? '').trim();
       const mobile = (document.getElementById('ab_mobile')?.value ?? d.mobile ?? '').trim();
-      if (!name) {
-        setHint('請先輸入客戶姓名（或按「無名氏」）再儲存。');
-        return;
-      }
+      if (!name) { setHint('請先輸入客戶姓名（或按「無名氏」）再儲存。'); return; }
       const orderNo = (document.getElementById('ab_order_no')?.value ?? d.orderNo ?? '').trim() || ('WA' + String(Date.now()).slice(-6));
       const date = (document.getElementById('ab_date')?.value ?? d.date ?? opDate ?? '01151225').trim();
       const pickupDate = (document.getElementById('ab_pickup_date')?.value ?? d.pickupDate ?? date).trim();
@@ -844,13 +2115,29 @@
 
       const items = (d.items || [])
         .filter(it => (it.cat||'').trim() || (it.mode||'').trim() || (it.barcode||'').trim() || (it.desc||'').trim() || Number(it.price||0) > 0)
-        .map((it, idx) => ({
-          ...it,
-          seq: String(idx + 1).padStart(4, '0'),
-          vendor: it.vendor || '', brand: it.brand || '',
-          power: it.sph || '', ratio: it.cyl || '', angle: it.ax || '',
-          price: Number(it.price||0), cost: Number(it.cost||0), listPrice: Number(it.listPrice||0)
-        }));
+        .map((it, idx) => {
+          const cat = (it.cat || '').trim().toUpperCase();
+          const sphVal = it.sph || it.power || '';
+          const cylVal = it.cyl || it.ratio || '';
+          const axVal = it.ax || it.angle || '';
+          return {
+            ...it, seq: String(idx + 1).padStart(4, '0'),
+            cat,
+            mode: it.mode || (isFrameCat(cat) ? '1' : ''),
+            modeLabel: it.modeLabel || MODE_MAP[it.mode] || (isFrameCat(cat) ? MODE_MAP['1'] : ''),
+            vendor: it.vendor || '', brand: it.brand || '',
+            sph: sphVal, cyl: cylVal, ax: axVal,
+            power: sphVal, ratio: cylVal, angle: axVal,
+            note: it.note || '',
+            price: Number(it.price||0), cost: Number(it.cost||0), listPrice: Number(it.listPrice||0)
+          };
+        });
+
+      const removedFrameCodes = [];
+      items.forEach(it => {
+        const removed = deductFrameBarcodeFromStock(it);
+        if (removed) removedFrameCodes.push(removed);
+      });
 
       const total = items.reduce((acc, it) => acc + Number(it.price||0), 0) || Number(d.total||0);
       const discount = Number(d.discount||0);
@@ -864,49 +2151,416 @@
       db.sales.unshift({
         orderNo, date, expectedPickup: pickupDate, pickupDate, cid, custCode: d.custCode || '',
         vip: d.vip || '', points: 0, email: d.email || '', area: d.area || 'ABCDEFGHIJKLMN',
-        firstVisit: date, lastVisit: date, name, gender: (d.gender||'3').replace(/\s*君$/, ''),
+        firstVisit: date, lastVisit: date, name, gender: (d.gender||'3').replace(/\s*[男女君]$/, ''),
         birth: d.birth || '', phone: d.phone || '', mobile, addr: d.addr || '',
         total: netTotal, paid, balance, depositCash: deposit, depositCard: card, creditUsed: 0,
         discount, staff, optometrist, gift, pickedUp: balance === 0 && Boolean(pickupDate),
         settled: balance === 0, reviewed: Boolean(d.reviewed), linked: Boolean(d.linked),
         items, rxHistory: [{ date, orderNo, optometrist, note: `處方:${d.rxNo||'1'}`, R: { ...(d.R||{}) }, L: { ...(d.L||{}) } }]
       });
-      selIdx = 0; abNewDraft = null; abHint = HINT_CUST;
-      saveDB(`已儲存新增銷貨單：${orderNo}（${name}，共 ${items.length} 項）`); renderWin();
+      selIdx = 0; abNewDraft = null; abHint = HINT_CUST; opDate = date; opFilterByDate = true;
+      const delMsg = removedFrameCodes.length ? `，已自庫存刪除鏡框條碼：${removedFrameCodes.join(', ')}` : '';
+      saveDB(`已儲存新增銷貨單：${orderNo}（${name}，共 ${items.length} 項）${delMsg}`); syncSaleCustomerToLocalAndCloud(db.sales[0]); renderWin();
+    }
+
+    function getFilteredSalesList() {
+      return db.sales.filter(s => {
+        if (opCat === 'unreviewed' && s.reviewed) return false;
+        if (opCat === 'reviewed' && !s.reviewed) return false;
+        if (opFilterByDate && (opDate || '').trim()) return String(s.date || '').trim() === String(opDate).trim();
+        return true;
+      });
+    }
+
+    function buildEditSaleDraft(target) {
+      if (!target) return null;
+      const rx0 = (target.rxHistory && target.rxHistory[0]) || { R: emptyEye(), L: emptyEye(), note: '處方: 1' };
+      const draft = {
+        targetOrderNo: target.orderNo,
+        orderNo: target.orderNo || '',
+        date: target.date || opDate || '01151225',
+        expectedPickup: target.expectedPickup || target.date || '',
+        pickupDate: target.pickupDate || '',
+        cid: target.cid || '',
+        custCode: target.custCode || '',
+        vip: target.vip || '',
+        email: target.email || '',
+        area: target.area || 'ABCDEFGHIJKLMN',
+        name: target.name || '',
+        gender: target.gender || '3',
+        birth: target.birth || '',
+        phone: target.phone || '',
+        mobile: target.mobile || '',
+        addr: target.addr || '',
+        staff: target.staff || '',
+        optometrist: target.optometrist || '',
+        gift: target.gift || '',
+        discount: Number(target.discount || 0),
+        depositCash: Number(target.depositCash ?? target.paid ?? 0),
+        depositCard: Number(target.depositCard || 0),
+        creditUsed: Number(target.creditUsed || 0),
+        reviewed: Boolean(target.reviewed),
+        linked: Boolean(target.linked),
+        rxNo: String(rx0.note || '1').replace(/^處方:\s*/, '') || '1',
+        R: { ...emptyEye(), ...(rx0.R || {}) },
+        L: { ...emptyEye(), ...(rx0.L || {}) },
+        items: (target.items || []).map((it, i) => {
+          const cat = String(it.cat || '').trim().toUpperCase();
+          const powerVal = it.power ?? it.sph ?? '';
+          const ratioVal = it.ratio ?? it.cyl ?? '';
+          const angleVal = it.angle ?? it.ax ?? '';
+          const modeVal = it.mode || (isFrameCat(cat) ? '1' : '');
+          return {
+            ...emptyItem(it.seq || String(i + 1).padStart(4, '0')),
+            ...it,
+            seq: it.seq || String(i + 1).padStart(4, '0'),
+            cat,
+            mode: modeVal,
+            modeLabel: it.modeLabel || MODE_MAP[modeVal] || modeVal,
+            vendor: it.vendor || '',
+            brand: it.brand || '',
+            desc: it.desc || '',
+            barcode: it.barcode || '',
+            rl: it.rl || '',
+            power: powerVal, sph: powerVal,
+            ratio: ratioVal, cyl: ratioVal,
+            angle: angleVal, ax: angleVal,
+            add: it.add || '',
+            cost: Number(it.cost || 0),
+            listPrice: Number(it.listPrice || 0),
+            price: Number(it.price || 0),
+            note: it.note || ''
+          };
+        })
+      };
+      if (!draft.items.length) draft.items.push(emptyItem('0001'));
+      return draft;
+    }
+
+    function startEditSaleRecord(target) {
+      if (!target) return;
+      abEditDraft = buildEditSaleDraft(target);
+      curTab = 'detail';
+      setHint(`正在修改單號 ${target.orderNo}（含處方與項次欄），完成後按「儲存」。`);
+      renderWin();
+    }
+
+    function saveEditedSaleRecord() {
+      if (!abEditDraft) return;
+      const idx = db.sales.findIndex(s => s.orderNo === abEditDraft.targetOrderNo);
+      if (idx < 0) return;
+      const oldSale = db.sales[idx];
+      const d = abEditDraft;
+      const items = (d.items || [])
+        .filter(it => (it.cat||'').trim() || (it.mode||'').trim() || (it.barcode||'').trim() || (it.desc||'').trim() || Number(it.price||0) > 0)
+        .map((it, i) => {
+          const cat = (it.cat || '').trim().toUpperCase();
+          const powerVal = it.power ?? it.sph ?? '';
+          const ratioVal = it.ratio ?? it.cyl ?? '';
+          const angleVal = it.angle ?? it.ax ?? '';
+          const modeVal = it.mode || (isFrameCat(cat) ? '1' : '');
+          return {
+            ...it,
+            seq: String(i + 1).padStart(4, '0'),
+            cat,
+            mode: modeVal,
+            modeLabel: it.modeLabel || MODE_MAP[modeVal] || modeVal,
+            barcode: (it.barcode || '').trim(),
+            power: powerVal, sph: powerVal,
+            ratio: ratioVal, cyl: ratioVal,
+            angle: angleVal, ax: angleVal,
+            add: it.add || '',
+            cost: Number(it.cost || 0),
+            listPrice: Number(it.listPrice || 0),
+            price: Number(it.price || 0),
+            note: it.note || ''
+          };
+        });
+
+      const oldFrameMap = new Map();
+      (oldSale.items || []).forEach(it => {
+        const code = String(it.barcode || '').trim();
+        if (isFrameCat(it.cat) && code) oldFrameMap.set(code, it);
+      });
+      const newFrameCodes = new Set(
+        items.filter(it => isFrameCat(it.cat) && String(it.barcode || '').trim()).map(it => String(it.barcode || '').trim())
+      );
+
+      const restoredFrameCodes = [];
+      oldFrameMap.forEach((oldIt, code) => {
+        if (!newFrameCodes.has(code)) {
+          const restored = restoreFrameBarcodeToStock(oldIt, oldSale);
+          if (restored) restoredFrameCodes.push(restored);
+        }
+      });
+
+      const removedFrameCodes = [];
+      items.forEach(it => {
+        const code = String(it.barcode || '').trim();
+        if (!isFrameCat(it.cat) || !code) return;
+        if (oldFrameMap.has(code)) {
+          if (!it._barcodeSnap && oldFrameMap.get(code)?._barcodeSnap) {
+            it._barcodeSnap = JSON.parse(JSON.stringify(oldFrameMap.get(code)._barcodeSnap));
+          }
+          const deductedStillInStock = deductFrameBarcodeFromStock(it);
+          if (deductedStillInStock) removedFrameCodes.push(deductedStillInStock);
+        } else {
+          const removed = deductFrameBarcodeFromStock(it);
+          if (removed) removedFrameCodes.push(removed);
+        }
+      });
+
+      const rawSum = items.reduce((a, it) => a + Number(it.price || 0), 0);
+      const discount = Number(d.discount || 0);
+      const total = Math.max(0, rawSum - discount);
+      const cash = Number(d.depositCash || 0);
+      const card = Number(d.depositCard || 0);
+      const credit = Number(d.creditUsed || 0);
+      const paid = cash + card + credit;
+      const balance = Math.max(0, total - paid);
+      const nextOrderNo = (d.orderNo || d.targetOrderNo).trim();
+
+      db.sales[idx] = {
+        ...oldSale,
+        orderNo: nextOrderNo, date: (d.date || '').trim(),
+        expectedPickup: (d.expectedPickup || '').trim(), pickupDate: (d.pickupDate || '').trim(),
+        cid: (d.cid || '').trim(), custCode: (d.custCode || '').trim(), vip: (d.vip || '').trim(),
+        email: (d.email || '').trim(), area: (d.area || '').trim(), name: (d.name || '').trim(),
+        gender: String(d.gender || '3').replace(/\s*[男女君]$/, '').trim(), birth: (d.birth || '').trim(),
+        phone: (d.phone || '').trim(), mobile: (d.mobile || '').trim(), addr: (d.addr || '').trim(),
+        staff: (d.staff || '').trim(), optometrist: (d.optometrist || '').trim(), gift: (d.gift || '').trim(),
+        discount, depositCash: cash, depositCard: card, creditUsed: credit, total, paid, balance,
+        pickedUp: balance === 0 && Boolean(d.pickupDate), settled: balance === 0, items,
+        rxHistory: [{ date: (d.date || '').trim(), orderNo: nextOrderNo, optometrist: (d.optometrist || '').trim(), note: `處方: ${d.rxNo || '1'}`, R: { ...(d.R || {}) }, L: { ...(d.L || {}) } }, ...(oldSale.rxHistory || []).slice(1)]
+      };
+      abEditDraft = null;
+      const syncParts = [];
+      if (removedFrameCodes.length) syncParts.push(`扣減鏡框條碼：${removedFrameCodes.join(', ')}`);
+      if (restoredFrameCodes.length) syncParts.push(`回補鏡框條碼：${restoredFrameCodes.join(', ')}`);
+      const syncMsg = syncParts.length ? `（${syncParts.join('；')}）` : '';
+      saveDB(`已更新銷貨單：${nextOrderNo}${syncMsg}`); syncSaleCustomerToLocalAndCloud(db.sales[idx]);
+      renderWin();
+    }
+
+    function executeADSettle() {
+      const targetNo = (adSpecifyNo || '').trim();
+      const pending = db.sales.filter(s => !s.pickedUp || Number(s.balance || 0) > 0);
+      const target = targetNo ? db.sales.find(s => String(s.orderNo || '').trim() === targetNo) : pending[selIdx];
+      if (!target) { setHint(targetNo ? `查無聯單單號：${targetNo}` : '目前無待沖銷單據。'); return; }
+      const netTotal = Math.max(0, Number(target.total || 0) - Number(target.discount || 0));
+      target.paid = netTotal; target.balance = 0; target.pickedUp = true; target.settled = true;
+      adSpecifyNo = '';
+      saveDB(`已指定沖銷單號：${target.orderNo}（${target.name || ''}）`);
+      renderWin();
     }
 
     function onToolOp(t) {
       if (t === '離開') return document.getElementById('sideMenu').classList.add('hidden');
       if (t === '列印') return window.print();
-      if (t === '查詢') return document.getElementById('kw').focus();
-      if (t === '新增' && curView === 'A_B') { abNewDraft = createEmptyABDraft(); abHint = HINT_CUST; renderWin(); return; }
-      if (t === '儲存' && curView === 'A_B' && abNewDraft) { saveABDraft(); return; }
-      if (t === '取消' && curView === 'A_B' && abNewDraft) { abNewDraft = null; renderWin(); return; }
-      if (t === '取消') { opCat = 'all'; opFilterByDate = false; adSpecifyNo = ''; renderWin(); return; }
+      if (['首筆','上筆','下筆','末筆'].includes(t)) {
+        const len = curView === 'A_A'
+          ? getAAFlatEntries().length
+          : (curView === 'A_B' || curView === 'A_Z')
+            ? getFilteredSalesList().length
+            : (curView === 'B_C' ? (db.barcodes || []).length : 0);
+        if (len > 0) {
+          if (t === '首筆') selIdx = 0;
+          if (t === '末筆') selIdx = len - 1;
+          if (t === '上筆') selIdx = Math.max(0, selIdx - 1);
+          if (t === '下筆') selIdx = Math.min(len - 1, selIdx + 1);
+          abEditDraft = null;
+          renderWin();
+        }
+        return;
+      }
+      if (t === '查詢') {
+        if (curView === 'B_D') { computeBDJournal(); curTab = 'detail'; renderWin(); return; }
+        if (curView === 'A_B' || curView === 'A_Z') {
+          abNewDraft = null; abEditDraft = null; curTab = 'browse'; opFilterByDate = false; renderWin();
+          setTimeout(() => { const el = document.getElementById('ab_query_date'); el?.focus(); el?.select(); }, 0);
+          setHint('請輸入日期後按 Enter 或「重查」顯示當日明細，點三聯單號再切「詳細資料」可修改處方與項次。');
+          return;
+        }
+        document.getElementById('kw').focus();
+        return;
+      }
+      if (curView === 'A_A') {
+        if (t === '新增') {
+          aaNewDraft = createEmptyAADraft(); aaHint = HINT_AA_VENDOR; renderWin();
+          setTimeout(() => document.getElementById('aa_vendor_inp')?.focus(), 0); return;
+        }
+        if (t === '儲存' && aaNewDraft) { saveAADraft(); return; }
+        if (t === '取消' && aaNewDraft) { aaNewDraft = null; renderWin(); return; }
+        if (t === '刪除' && !aaNewDraft) {
+          const po = getSelectedAAPurchase();
+          if (!po) { setHint('請先選取要刪除的進貨單。'); return; }
+          const soldHits = findSoldBarcodesForPurchase(po);
+          if (soldHits.length) {
+            const detail = soldHits.map(h => `${h.code}(${h.orderNo})`).join('、');
+            setHint(`無法刪除進貨單 ${po.orderNo}：下列條碼已有銷貨紀錄 ${detail}，請先處理銷貨單再刪除。`);
+            return;
+          }
+          if (!confirm(`確定刪除進貨單 ${po.orderNo}（${po.vendor || ''}）並同步回滾 B-C 庫存條碼？`)) return;
+          const removedCodes = rollbackPurchaseBarcodes(po);
+          const realIdx = db.purchases.indexOf(po);
+          if (realIdx >= 0) db.purchases.splice(realIdx, 1);
+          selIdx = Math.max(0, Math.min(selIdx, getAAFlatEntries().length - 1));
+          const rbMsg = removedCodes.length ? `，已自 B-C 回滾條碼：${removedCodes.join(', ')}` : '（無對應在庫條碼需回滾）';
+          saveDB(`已刪除進貨單：${po.orderNo}${rbMsg}`);
+          aaHint = `已刪除進貨單 ${po.orderNo}${rbMsg}`;
+          renderWin();
+          return;
+        }
+        if (t === '審核' && !aaNewDraft) {
+          const po = getSelectedAAPurchase();
+          if (!po) { setHint('請先選取要審核的進貨單。'); return; }
+          po.reviewed = true;
+          const addedCodes = resyncPurchaseBarcodes(po);
+          po.stockSynced = true;
+          const syncMsg = addedCodes.length ? `，並已同步補回 B-C 條碼：${addedCodes.join(', ')}` : '';
+          saveDB(`已審核進貨單：${po.orderNo}${syncMsg}`);
+          aaHint = `已審核進貨單 ${po.orderNo}${syncMsg}`;
+          renderWin();
+          return;
+        }
+        if (t === '退審' && !aaNewDraft) {
+          const po = getSelectedAAPurchase();
+          if (!po) { setHint('請先選取要退審的進貨單。'); return; }
+          const soldHits = findSoldBarcodesForPurchase(po);
+          if (soldHits.length) {
+            const detail = soldHits.map(h => `${h.code}(${h.orderNo})`).join('、');
+            setHint(`無法退審進貨單 ${po.orderNo}：下列條碼已有銷貨紀錄 ${detail}，無法回滾庫存。`);
+            return;
+          }
+          po.reviewed = false;
+          const removedCodes = rollbackPurchaseBarcodes(po);
+          po.stockSynced = false;
+          const rbMsg = removedCodes.length
+            ? `，已自 B-C 回滾條碼：${removedCodes.join(', ')}（再次按「審核」可重新入庫）`
+            : '（目前無對應在庫條碼，已標記退審回滾）';
+          saveDB(`已退審進貨單：${po.orderNo}${rbMsg}`);
+          aaHint = `已退審進貨單 ${po.orderNo}${rbMsg}`;
+          renderWin();
+          return;
+        }
+      }
+      if (t === '新增' && (curView === 'A_B' || curView === 'A_Z')) { abEditDraft = null; abNewDraft = createEmptyABDraft(); abHint = HINT_CUST; renderWin(); return; }
+      if (t === '儲存' && (curView === 'A_B' || curView === 'A_Z') && abNewDraft) { saveABDraft(); return; }
+      if (t === '儲存' && (curView === 'A_B' || curView === 'A_Z') && abEditDraft) { saveEditedSaleRecord(); return; }
+      if (t === '取消' && (curView === 'A_B' || curView === 'A_Z') && abNewDraft) { abNewDraft = null; renderWin(); return; }
+      if (t === '取消' && (curView === 'A_B' || curView === 'A_Z') && abEditDraft) { abEditDraft = null; renderWin(); return; }
+      if (t === '更改' && (curView === 'A_B' || curView === 'A_Z')) {
+        const list = getFilteredSalesList();
+        const target = list[selIdx] || list[0];
+        if (target) startEditSaleRecord(target);
+        return;
+      }
+      if (t === '刪除' && (curView === 'A_B' || curView === 'A_Z')) {
+        const list = getFilteredSalesList();
+        const target = list[selIdx];
+        if (!target) { setHint('請先點擊三聯單號再按刪除。'); return; }
+        if (!confirm(`確定刪除三聯單號 ${target.orderNo}（${target.name || ''}）？`)) return;
+        const restoredCodes = [];
+        (target.items || []).forEach(it => {
+          const restored = restoreFrameBarcodeToStock(it, target);
+          if (restored) restoredCodes.push(restored);
+        });
+        const realIdx = db.sales.indexOf(target);
+        if (realIdx >= 0) db.sales.splice(realIdx, 1);
+        abEditDraft = null;
+        selIdx = Math.max(0, Math.min(selIdx, getFilteredSalesList().length - 1));
+        const rbMsg = restoredCodes.length ? `，已回補鏡框條碼至 B-C：${restoredCodes.join(', ')}` : '';
+        saveDB(`已刪除三聯單號：${target.orderNo}${rbMsg}`);
+        renderWin();
+        return;
+      }
+      if (t === '刪除' && curView === 'B_D') {
+        const target = db.journal[selIdx];
+        if (!target) { setHint('日記表目前無可刪除資料。'); return; }
+        db.journal.splice(selIdx, 1);
+        selIdx = Math.max(0, Math.min(selIdx, db.journal.length - 1));
+        saveDB('已刪除日記表選取列。');
+        renderWin();
+        return;
+      }
+      if (t === '取消') { opCat = 'all'; opFilterByDate = false; adSpecifyNo = ''; aaFilterActive = false; aaSelectedVendor = null; abEditDraft = null; renderWin(); return; }
       if (t === '取回') { opFilterByDate = false; renderWin(); return; }
+      if ((t === '審核' || t === '退審') && (curView === 'A_B' || curView === 'A_Z')) {
+        const list = getFilteredSalesList();
+        const target = list[selIdx];
+        if (target) {
+          target.reviewed = (t === '審核');
+          saveDB(`已${t} ${target.orderNo}`);
+        }
+        renderWin();
+        return;
+      }
       if (t === '審核' && db.sales[selIdx]) { db.sales[selIdx].reviewed = true; saveDB(`已審核 ${db.sales[selIdx].orderNo}`); }
       if (t === '退審' && db.sales[selIdx]) { db.sales[selIdx].reviewed = false; saveDB(`已退審 ${db.sales[selIdx].orderNo}`); }
       renderWin();
     }
 
     document.addEventListener('keydown', (e) => {
-      if (curView !== 'A_B' || !abNewDraft) return;
+      if (e.key === 'Escape' && closeTopOpenModal()) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      if (hasOpenModal()) return;
+      if (curView === 'A_A') {
+        if (e.key === 'F9') { e.preventDefault(); openVendorModal(); return; }
+        if (aaNewDraft && e.key === 'F2') { e.preventDefault(); copyPrevAAItem(); return; }
+      }
+      if (curView === 'B_A' && baMode === 'query' && e.key === 'Enter') {
+        e.preventDefault(); runBAQueryMatch(true); return;
+      }
+      if ((curView !== 'A_B' && curView !== 'A_Z') || !abNewDraft) return;
       if (e.key === 'F8') { e.preventDefault(); checkExistingCustomer(true); }
-      if (e.key === 'F9') { e.preventDefault(); specifyCustomerCidF9(); }
+      if (e.key === 'F9') {
+        e.preventDefault();
+        if (document.activeElement && document.activeElement.id === 'ab_staff') openStaffModal();
+        else specifyCustomerCidF9();
+      }
       if (e.key === 'F2') { e.preventDefault(); copyPrevABItem(abNewDraft.items.length); }
     });
 
     function resetCurrentView() {
-      if (curView === 'B_A') { baMode = 'query'; baSubTab = 'browse'; renderWin(); document.getElementById('posPill').textContent = '位置：-1/0'; }
+      if (curView === 'B_A') { baMode = 'query'; baSubTab = 'browse'; baMatchedSales = null; renderWin(); document.getElementById('posPill').textContent = '位置：-1/0'; }
       else if (curView === 'B_F') { bfSearched = false; renderWin(); document.getElementById('posPill').textContent = '位置：-1/0'; }
+      else if (curView === 'B_D') { computeBDJournal(); curTab = 'detail'; renderWin(); }
+      else if (curView === 'A_B' || curView === 'A_Z') { abNewDraft = null; abEditDraft = null; curTab = 'browse'; opFilterByDate = true; selIdx = 0; renderWin(); }
       else { opFilterByDate = true; renderWin(); }
     }
 
-    function openRecentModal() { recentIdx = 0; document.getElementById('recentKw').value = ''; document.getElementById('recentModal').classList.add('open'); renderRecentModal(); }
+    function openRecentModal() { recentIdx = 0; document.getElementById('recentKw').value = ''; document.getElementById('recentModal').classList.add('open'); renderRecentModal(); setTimeout(() => document.getElementById('recentKw')?.focus(), 0); }
     function closeRecentModal() { document.getElementById('recentModal').classList.remove('open'); }
     function renderRecentModal() {
       const q = (document.getElementById('recentKw').value || '').trim().toLowerCase();
-      const rows = RECENT_SEED.filter(r => !q || r.join(' ').toLowerCase().includes(q));
+      const rows = [];
+      const seen = new Set();
+      for (const r of RECENT_SEED) {
+        if (!q || r.join(' ').toLowerCase().includes(q)) {
+          rows.push(r);
+          seen.add(r[0]);
+        }
+      }
+      if (q) {
+        const sexMap = { '1':'男', '2':'女', '3':'君' };
+        for (let i = 0; i < CUSTOMER_SEED.length && rows.length < 100; i++) {
+          const c = CUSTOMER_SEED[i];
+          if (seen.has(c[0])) continue;
+          if (
+            (c[0] || '').toLowerCase().includes(q) ||
+            (c[1] || '').toLowerCase().includes(q) ||
+            (c[3] || '').toLowerCase().includes(q) ||
+            (c[4] || '').toLowerCase().includes(q) ||
+            (c[5] || '').toLowerCase().includes(q)
+          ) {
+            rows.push([c[0] || '', c[1] || '', sexMap[c[2]] || c[2] || '君', c[3] || '', c[4] || '', c[5] || '']);
+            seen.add(c[0]);
+          }
+        }
+      }
       if (recentIdx >= rows.length) recentIdx = Math.max(0, rows.length - 1);
       recentList = rows;
       document.getElementById('recentBody').innerHTML = renderGrid(['電腦編號','姓名','性別','出生日期','電話','手機'], ['130px','90px','55px','90px','100px','115px'], rows, (i)=>`recentIdx=${i};renderRecentModal()`);
@@ -915,18 +2569,47 @@
     function pickRecentCustomer() {
       const row = recentList[recentIdx]; if (!row) return;
       const [cid, name, gender, birth, phone, mobile] = row;
-      let target = db.sales.find(s => s.cid === cid || s.name === name);
-      if (!target) { target = { ...db.sales[0], cid, name, gender, birth, phone, mobile }; db.sales.unshift(target); saveDB(`已帶入最近查詢客戶：${name}`); }
-      selIdx = Math.max(0, db.sales.indexOf(target)); baMode = 'detail'; closeRecentModal(); renderWin(db.sales);
+      const saleMatches = db.sales.filter(s => (cid && s.cid === cid) || (name && s.name === name));
+      if (saleMatches.length) {
+        baMatchedSales = saleMatches;
+        selIdx = 0; baMode = 'detail'; baSubTab = 'tx';
+        closeRecentModal();
+        renderWin(baMatchedSales);
+        document.getElementById('statusMsg').textContent = `已帶入客戶銷貨紀錄：${name}（${cid}）`;
+        return;
+      }
+      const master = CUST_INDEX.byCid.get(cid);
+      const viewObj = master
+        ? customerRowToSaleView(master)
+        : customerRowToSaleView([cid, name, gender, birth, phone, mobile]);
+      baMatchedSales = [viewObj];
+      selIdx = 0; baMode = 'detail'; baSubTab = 'tx';
+      closeRecentModal();
+      renderWin(baMatchedSales);
+      document.getElementById('statusMsg').textContent = `已帶入客戶主檔資料：${name}（${cid}）`;
     }
 
     function setTab(tab) {
       curTab = tab;
+      if (curView === 'B_D' && tab === 'detail') computeBDJournal();
+      if ((curView === 'A_B' || curView === 'A_Z') && !abNewDraft) {
+        if (tab === 'detail') {
+          const list = getFilteredSalesList();
+          const target = list[selIdx] || list[0];
+          if (target && (!abEditDraft || abEditDraft.targetOrderNo !== target.orderNo)) {
+            abEditDraft = buildEditSaleDraft(target);
+            setHint(`正在修改單號 ${target.orderNo}（含處方與項次欄），完成後按「儲存」。`);
+          }
+        } else {
+          abEditDraft = null;
+        }
+      }
       ['browse','detail','desc'].forEach(t => {
         document.getElementById('t'+t[0].toUpperCase()+t.slice(1))?.classList.toggle('active', t===tab);
         const p = document.getElementById('p'+t[0].toUpperCase()+t.slice(1));
         if (p) p.style.display = t===tab ? 'block' : 'none';
       });
+      renderWin();
     }
 
     function renderGrid(cols, widths, rows, onRowClick = null) {
@@ -1037,7 +2720,6 @@
         ${renderGrid(['日期','▲ 資料來源','單號','項次','成本','售價','折扣','公司','公司簡稱','轉入','轉入簡稱'], ['80px','82px','68px','52px','78px','62px','58px','54px','82px','62px','82px'], hasRow ? (cur.logs || []) : [])}`;
     }
 
-    function renderBCView() { return `<div class="op-head">${opCatBlock()}<div class="op-stats"><div class="op-stat">公司代號：<b>01</b> 職人眼鏡</div><div class="op-stat">含在途量：<input type="checkbox"/></div></div><div class="op-right"><button class="tech-btn" onclick="window.print()">單據列印</button></div></div>${renderGrid(['公司','商品編號','廠商','品牌','數量','金額'], ['75px','140px','95px','95px','65px','75px'], [])}`; }
     function renderBJOrBKView(isBK) { const cols = isBK ? ['公司','公司簡稱','期初數量','進貨數量','進貨'] : ['公司','公司簡稱','期初數量','一般數量','一般進貨','零買數量','零買進貨']; return `<div class="op-head">${opCatBlock()}<div class="op-stats"><div class="op-stat">公司代號：<b>01</b> 職人眼鏡</div><div class="op-stat">進貨日期：<b>01151225</b></div></div><div class="op-right"><button class="tech-btn" onclick="window.print()">列印報表</button></div></div>${renderGrid(cols, cols.map(()=>'95px'), [])}`; }
     function renderCAView() { return `<div class="op-head">${opCatBlock()}<div class="op-stats"><div class="op-stat">公司代號：<b>01</b> 職人眼鏡</div></div><div class="op-right"></div></div>${renderGrid(['公司','公司簡稱','服務類別','數量','金額','成本','入庫','耗損'], ['65px','95px','95px','65px','75px','75px','65px','65px'], [])}`; }
     function renderVipRedeemView() { return renderGrid(['貴賓卡號','姓名','首碼','公司簡稱','活動代碼','活動名稱','起始日期','截止日期','累計數量','兌換數量','期限'], ['90px','72px','48px','82px','76px','95px','76px','76px','66px','66px','60px'], []); }
@@ -1072,7 +2754,7 @@
         `<input class="cell-inp" value="${it.cyl}" onkeydown="onABEnterNext(event)" oninput="abNewDraft.items[${idx}].cyl=this.value"/>`,
         `<input class="cell-inp" value="${it.ax}" onkeydown="onABEnterNext(event)" oninput="abNewDraft.items[${idx}].ax=this.value"/>`,
         `<input class="cell-inp" value="${it.add}" onkeydown="onABEnterNext(event)" oninput="abNewDraft.items[${idx}].add=this.value"/>`,
-        `<input class="cell-inp" type="number" value="${it.price||0}" onkeydown="onABEnterNext(event)" oninput="abNewDraft.items[${idx}].price=Number(this.value||0);recalcABTotals()"/>`,
+        `<input class="cell-inp" type="number" value="${it.price||0}" onkeydown="onPriceDoubleEnter(event, ${idx})" oninput="abNewDraft.items[${idx}].price=Number(this.value||0);recalcABTotals()"/>`,
         `<input class="cell-inp" value="${it.costCode}" onkeydown="onABEnterNext(event)" oninput="abNewDraft.items[${idx}].costCode=this.value"/>`,
         `<input class="cell-inp" value="${it.vendor}" onkeydown="onABEnterNext(event)" oninput="abNewDraft.items[${idx}].vendor=this.value"/>`,
         `<input class="cell-inp" value="${it.brand}" onkeydown="onABEnterNext(event)" oninput="abNewDraft.items[${idx}].brand=this.value"/>`,
@@ -1093,7 +2775,7 @@
             </div>
             <div class="op-right">
               <button class="tech-btn" onclick="abNewDraft.name='無名氏';const n=document.getElementById('ab_name');if(n)n.value='無名氏';checkExistingCustomer(false)">無名氏</button>
-              <button class="tech-btn" onclick="addABItemRow()">＋新增列</button>
+              <button class="tech-btn" onclick="openStaffModal()">F9 員工</button>
             </div>
           </div>
           <div class="ba-panel" style="grid-template-columns:1fr 92px;">
@@ -1121,34 +2803,91 @@
           </div>
           ${renderGrid(['項次','類別','處理方式','R/L','自定條碼','商品條碼','商品內容','度數','散光','角度','加度','售價','成本代碼','廠商','品牌','成本','定價'], ['44px','42px','78px','38px','84px','76px','140px','50px','50px','44px','44px','56px','64px','60px','60px','54px','54px'], itemRows)}
           <div class="op-subbar" style="margin-top:5px;justify-content:space-between;">
-            <span>合計：<b>${d.total}</b> 折讓：<input class="op-date-inp" style="width:46px" type="number" value="${d.discount}" oninput="abNewDraft.discount=Number(this.value||0);recalcABTotals()"/> 總金額：<b id="ab_net_view">${d.netTotal}</b> 訂金：<input class="op-date-inp" style="width:52px" type="number" value="${d.deposit}" oninput="abNewDraft.deposit=Number(this.value||0)"/> 刷卡：<input id="ab_card_chk" type="checkbox" ${d.cardChecked?'checked':''}/></span>
-            <span>三聯單號：<input id="ab_order_no" class="op-date-inp" style="width:76px" value="${d.orderNo}"/> 取件日：<input id="ab_pickup_date" class="op-date-inp" value="${d.pickupDate}"/> 承接：<input id="ab_staff" class="op-date-inp" style="width:52px" value="${d.staff}"/> 驗光：<input id="ab_opt" class="op-date-inp" style="width:58px" value="${d.optometrist}"/> 贈片：<input id="ab_gift" class="op-date-inp" style="width:52px" value="${d.gift}"/></span>
+            <span>合計：<b>${d.total}</b> 折讓：<input id="ab_discount" class="op-date-inp" style="width:46px" type="number" value="${d.discount}" onkeydown="onABEnterNext(event)" oninput="abNewDraft.discount=Number(this.value||0);recalcABTotals()"/> 總金額：<b id="ab_net_view">${d.netTotal}</b> 訂金：<input id="ab_deposit" class="op-date-inp" style="width:52px" type="number" value="${d.deposit}" onkeydown="onABEnterNext(event)" oninput="abNewDraft.deposit=Number(this.value||0)"/> 刷卡：<input id="ab_card_chk" type="checkbox" ${d.cardChecked?'checked':''}/></span>
+            <span>三聯單號：<input id="ab_order_no" class="op-date-inp" style="width:76px" value="${d.orderNo}" onkeydown="onABEnterNext(event)"/> 取件日：<input id="ab_pickup_date" class="op-date-inp" value="${d.pickupDate}" onkeydown="onABEnterNext(event)"/> 承接：<input id="ab_staff" class="op-date-inp" style="width:56px" value="${d.staff}" placeholder="工號/F9" onfocus="setHint(HINT_STAFF)" onkeydown="onABEnterNext(event)" oninput="abNewDraft.staff=this.value.trim()"/> 驗光：<input id="ab_opt" class="op-date-inp" style="width:58px" value="${d.optometrist}" onkeydown="onABEnterNext(event)"/> 贈片：<input id="ab_gift" class="op-date-inp" style="width:52px" value="${d.gift}" onkeydown="onABEnterNext(event)"/></span>
           </div>
           <div id="abHintBox" style="margin-top:4px;padding:4px 8px;border:1px solid var(--line-light);background:#fbfaf6;color:#c62828;font-size:11px;font-weight:700;">${abHint}</div>
         </div>`;
     }
 
+    function renderABDetailView(list) {
+      const target = list[selIdx] || list[0];
+      if (!target) return `<div style="padding:14px;">無可修改的單筆資料。</div>`;
+      if (!abEditDraft || abEditDraft.targetOrderNo !== target.orderNo) abEditDraft = buildEditSaleDraft(target);
+      const d = abEditDraft;
+      const rCells = RX_FIELDS.map(k => `<td><input class="cell-inp" style="text-align:center;font-size:10px" value="${d.R[k]||''}" oninput="abEditDraft.R.${k}=this.value"/></td>`).join('');
+      const lCells = RX_FIELDS.map(k => `<td><input class="cell-inp" style="text-align:center;font-size:10px" value="${d.L[k]||''}" oninput="abEditDraft.L.${k}=this.value"/></td>`).join('');
+      const itemRows = (d.items || []).map((it, idx) => [
+        `<input class="cell-inp" value="${it.seq||''}" oninput="abEditDraft.items[${idx}].seq=this.value"/>`,
+        `<input class="cell-inp" value="${it.cat||''}" onfocus="setHint(HINT_CAT)" oninput="abEditDraft.items[${idx}].cat=this.value.toUpperCase()" onchange="onABEditCategoryChange(${idx}, this.value)"/>`,
+        `<input id="abe_mode_${idx}" class="cell-inp" value="${it.modeLabel || it.mode || ''}" placeholder="1~4,9" onfocus="setHint(HINT_MODE)" oninput="const v=this.value.trim();abEditDraft.items[${idx}].mode=v;if(MODE_MAP[v]){abEditDraft.items[${idx}].modeLabel=MODE_MAP[v];this.value=MODE_MAP[v];}else{abEditDraft.items[${idx}].modeLabel=v;}"/>`,
+        `<input class="cell-inp" value="${it.vendor||''}" oninput="abEditDraft.items[${idx}].vendor=this.value"/>`,
+        `<input class="cell-inp" value="${it.brand||''}" oninput="abEditDraft.items[${idx}].brand=this.value"/>`,
+        `<input class="cell-inp" value="${it.desc||''}" oninput="abEditDraft.items[${idx}].desc=this.value"/>`,
+        `<input class="cell-inp" value="${it.barcode||''}" oninput="abEditDraft.items[${idx}].barcode=this.value" onchange="onABEditBarcodeChange(${idx}, this.value)"/>`,
+        `<input class="cell-inp" value="${it.rl||''}" oninput="abEditDraft.items[${idx}].rl=this.value.toUpperCase()"/>`,
+        `<input class="cell-inp" value="${it.power??''}" oninput="abEditDraft.items[${idx}].power=this.value;abEditDraft.items[${idx}].sph=this.value"/>`,
+        `<input class="cell-inp" value="${it.ratio??''}" oninput="abEditDraft.items[${idx}].ratio=this.value;abEditDraft.items[${idx}].cyl=this.value"/>`,
+        `<input class="cell-inp" value="${it.angle??''}" oninput="abEditDraft.items[${idx}].angle=this.value;abEditDraft.items[${idx}].ax=this.value"/>`,
+        `<input class="cell-inp" value="${it.add||''}" oninput="abEditDraft.items[${idx}].add=this.value"/>`,
+        `<input class="cell-inp" type="number" value="${it.listPrice||0}" oninput="abEditDraft.items[${idx}].listPrice=Number(this.value||0)"/>`,
+        `<input class="cell-inp" type="number" value="${it.price||0}" oninput="abEditDraft.items[${idx}].price=Number(this.value||0);updateABEditTotalsDom()"/>`,
+        `<input class="cell-inp" value="${it.note||''}" oninput="abEditDraft.items[${idx}].note=this.value"/>`
+      ]);
+      const sum = (d.items || []).reduce((a, it) => a + Number(it.price || 0), 0);
+      const net = Math.max(0, sum - Number(d.discount || 0));
+      const paid = Number(d.depositCash || 0) + Number(d.depositCard || 0) + Number(d.creditUsed || 0);
+      const bal = Math.max(0, net - paid);
+      return `
+        <div class="ba-panel"><div class="ba-grid">
+          <div class="ba-f"><label>電腦編號：</label><input value="${d.cid}" oninput="abEditDraft.cid=this.value"/></div>
+          <div class="ba-f"><label>姓名：</label><input value="${d.name}" oninput="abEditDraft.name=this.value"/></div>
+          <div class="ba-f"><label>性別：</label><input value="${d.gender}" oninput="abEditDraft.gender=this.value"/></div>
+          <div class="ba-f"><label>出生日期：</label><input value="${d.birth}" oninput="abEditDraft.birth=this.value"/></div>
+          <div class="ba-f"><label>電子郵件：</label><input value="${d.email}" oninput="abEditDraft.email=this.value"/></div>
+          <div class="ba-f" style="grid-column:span 2"><label>通訊地址：</label><input value="${d.addr}" oninput="abEditDraft.addr=this.value"/></div>
+          <div class="ba-f"><label>電話：</label><input value="${d.phone}" oninput="abEditDraft.phone=this.value"/></div>
+          <div class="ba-f"><label>手機：</label><input value="${d.mobile}" oninput="abEditDraft.mobile=this.value"/></div>
+          <div class="ba-f"><label>商圈：</label><input value="${d.area}" oninput="abEditDraft.area=this.value"/></div>
+          <div class="ba-f"><label>客戶編號：</label><input value="${d.custCode}" oninput="abEditDraft.custCode=this.value"/></div>
+          <div class="ba-f"><label>貴賓卡號：</label><input value="${d.vip}" oninput="abEditDraft.vip=this.value"/></div>
+          <div class="ba-f"><label>三聯單號：</label><input value="${d.orderNo}" oninput="abEditDraft.orderNo=this.value"/></div>
+        </div><div class="ba-status-box">
+          <button class="tech-btn primary" onclick="saveEditedSaleRecord()">儲存修改</button>
+          <button class="tech-btn" onclick="if(abEditDraft.items.length<MAX_AB_ITEMS){abEditDraft.items.push(emptyItem(String(abEditDraft.items.length+1).padStart(4,'0')));renderWin();}else{setHint('已達上限 '+MAX_AB_ITEMS+' 列。');}">＋項次</button>
+        </div></div>
+        <div class="ba-rx-strip" style="grid-template-columns:1fr;"><table class="rx-tbl"><thead><tr><th>處方:<input class="op-date-inp" style="width:32px" value="${d.rxNo}" oninput="abEditDraft.rxNo=this.value"/></th><th>SPH</th><th>CYL</th><th>AX</th><th>ADD</th><th>PRISM</th><th>PD</th><th>HI</th><th>VA</th><th>PD HIGH VA</th><th>利眼</th><th>BC</th><th>H/V</th><th>SIZE</th></tr></thead><tbody><tr><td><b>R</b></td>${rCells}</tr><tr><td><b>L</b></td>${lCells}</tr></tbody></table></div>
+        ${renderGrid(['項次','類別','處理方式','廠商','品牌','商品內容','條碼','R/L','度數','散光','角度','加度','定價','售價','備註'], ['48px','40px','76px','60px','60px','155px','82px','36px','50px','50px','44px','44px','52px','52px','76px'], itemRows)}
+        <div class="ba-bottom-summary">
+          <div>合計：<b id="abe_sum_view">${sum}</b><br/>折讓：<input class="op-date-inp" style="width:52px" type="number" value="${d.discount}" oninput="abEditDraft.discount=Number(this.value||0);updateABEditTotalsDom()"/><br/>總金額：<b id="abe_net_view">${net}</b></div>
+          <div>承接人：<input class="op-date-inp" style="width:62px" value="${d.staff}" oninput="abEditDraft.staff=this.value"/> 驗光：<input class="op-date-inp" style="width:68px" value="${d.optometrist}" oninput="abEditDraft.optometrist=this.value"/><br/>訂金收現：<input class="op-date-inp" style="width:56px" type="number" value="${d.depositCash}" oninput="abEditDraft.depositCash=Number(this.value||0);updateABEditTotalsDom()"/> 刷卡：<input class="op-date-inp" style="width:56px" type="number" value="${d.depositCard}" oninput="abEditDraft.depositCard=Number(this.value||0);updateABEditTotalsDom()"/></div>
+          <div>銷貨日期：<input class="op-date-inp" value="${d.date}" oninput="abEditDraft.date=this.value"/><br/>取件日期：<input class="op-date-inp" value="${d.pickupDate}" oninput="abEditDraft.pickupDate=this.value"/><br/>未收金額：<b id="abe_bal_view">${bal}</b></div>
+        </div>`;
+    }
+
     function renderABView(list) {
       if (abNewDraft) return renderABNewWindow(abNewDraft);
-      const sumTotal = list.reduce((a,s)=>a+Number(s.total||0),0), sumPaid = list.reduce((a,s)=>a+Number(s.paid||0),0);
+      const filtered = getFilteredSalesList();
+      if (selIdx >= filtered.length) selIdx = Math.max(0, filtered.length - 1);
+      if (curTab === 'detail') return renderABDetailView(filtered.length ? filtered : list);
+      const sumTotal = filtered.reduce((a,s)=>a+Number(s.total||0),0), sumPaid = filtered.reduce((a,s)=>a+Number(s.paid||0),0);
       return `
         <div class="op-head">
           ${opCatBlock()}
           <div class="op-stats">
             <div class="op-stat">公司代號：<b>01</b> 職人眼鏡</div>
-            <div class="op-stat">日期：<input class="op-date-inp" value="${opDate}" onchange="opDate=this.value.trim()"/></div>
-            <div class="op-stat"><button class="tech-btn" onclick="opFilterByDate=true;renderWin()">重查</button><button class="tech-btn" onclick="opFilterByDate=false;renderWin()">取消</button></div>
+            <div class="op-stat">日期：<input id="ab_query_date" class="op-date-inp" value="${opDate}" oninput="opDate=this.value.trim()" onkeydown="if(event.key==='Enter'){event.preventDefault();opFilterByDate=true;selIdx=0;renderWin();}"/></div>
+            <div class="op-stat"><button class="tech-btn" onclick="opFilterByDate=true;selIdx=0;renderWin()">重查</button><button class="tech-btn" onclick="opFilterByDate=false;renderWin()">取消</button></div>
             <div class="op-stat"></div>
-            <div class="op-stat">承件件數：<b>${list.length}</b></div><div class="op-stat">銷售金額：<b>${sumTotal}</b></div><div class="op-stat">收款合計：<b>${sumPaid}</b></div><div class="op-stat">訂金收現：<b>${list.reduce((a,s)=>a+Number(s.depositCash||0),0)}</b></div>
+            <div class="op-stat">承件件數：<b>${filtered.length}</b></div><div class="op-stat">銷售金額：<b>${sumTotal}</b></div><div class="op-stat">收款合計：<b>${sumPaid}</b></div><div class="op-stat">訂金收現：<b>${filtered.reduce((a,s)=>a+Number(s.depositCash||0),0)}</b></div>
           </div>
           <div class="op-right"><button class="tech-btn" onclick="abNewDraft=createEmptyABDraft();abNewDraft.name='無名氏';renderWin();">無名氏</button></div>
         </div>
-        ${renderGrid(['三聯單號','姓名','銷貨日期','金額','定金(收款)','定金(收現)','定金(刷卡)','定金(抵扣)','折讓','承接人','驗光人','取件','結'], ['86px','72px','76px','66px','74px','74px','74px','74px','58px','68px','68px','44px','40px'], list.map(s=>[s.orderNo,s.name,s.date,s.total,s.paid,s.depositCash,s.depositCard,s.creditUsed,s.discount,s.staff,s.optometrist,s.pickedUp?'V':'',s.settled?'V':'']))}`;
+        ${renderGrid(['三聯單號','姓名','銷貨日期','金額','定金(收款)','定金(收現)','定金(刷卡)','定金(抵扣)','折讓','承接人','驗光人','取件','結'], ['86px','72px','76px','66px','74px','74px','74px','74px','58px','68px','68px','44px','40px'], filtered.map(s=>[s.orderNo,s.name,s.date,s.total,s.paid,s.depositCash,s.depositCard,s.creditUsed,s.discount,s.staff,s.optometrist,s.pickedUp?'V':'',s.settled?'V':'']), (i)=>`selIdx=${i};abEditDraft=null;renderWin()`)}`;
     }
 
     function renderADView(list) {
       const pending = list.filter(s => adTab === 'done' ? (s.pickedUp && Number(s.balance||0) === 0) : (!s.pickedUp || Number(s.balance||0) > 0));
-      const cur = pending[selIdx] || {};
       return `
         <div class="op-head">
           ${opCatBlock()}
@@ -1157,8 +2896,8 @@
             <div class="op-stat">銷售金額：<b>${pending.reduce((a,s)=>a+Number(s.total||0),0)}</b></div><div class="op-stat">未收金額：<b>${pending.reduce((a,s)=>a+Number(s.balance||0),0)}</b></div>
           </div>
           <div class="op-right">
-            <button class="tech-btn primary" onclick="if(cur.orderNo){cur.paid=Math.max(0,Number(cur.total||0)-Number(cur.discount||0));cur.balance=0;cur.pickedUp=true;cur.settled=true;saveDB('已沖銷 '+cur.orderNo);renderWin();}">指定沖銷</button>
-            <input class="op-date-inp" style="width:92px" placeholder="指定聯單單號" value="${adSpecifyNo}" onchange="adSpecifyNo=this.value.trim();renderWin()"/>
+            <button class="tech-btn primary" onclick="executeADSettle()">指定沖銷</button>
+            <input class="op-date-inp" style="width:92px" placeholder="指定聯單單號" value="${adSpecifyNo}" oninput="adSpecifyNo=this.value.trim()"/>
           </div>
         </div>
         <div class="tabs-bar"><button class="tab-btn ${adTab==='pending'?'active':''}" onclick="adTab='pending';selIdx=0;renderWin()">未處理資料瀏覽</button><button class="tab-btn ${adTab==='done'?'active':''}" onclick="adTab='done';selIdx=0;renderWin()">已處理資料瀏覽</button></div>
@@ -1169,13 +2908,18 @@
       if (baMode === 'query') {
         return `<div class="ba-stage"><div class="ba-left">儲存常用查詢：<input type="checkbox" id="ba_save_q"/></div><div class="ba-right"><div class="ba-row"><span class="ba-lbl">電腦編號：</span><input id="ba_cid" class="ba-inp"/></div><div class="ba-row"><span class="ba-lbl">客戶編號：</span><input id="ba_code" class="ba-inp"/></div><div class="ba-row"><span class="ba-lbl">貴賓卡號：</span><input id="ba_vip" class="ba-inp"/></div><div class="ba-row"><span class="ba-lbl">姓名：</span><input id="ba_name" class="ba-inp"/></div><div class="ba-row"><span class="ba-lbl">出生日期：</span><input id="ba_birth" class="ba-inp"/></div><div class="ba-row"><span class="ba-lbl">電話：</span><input id="ba_phone" class="ba-inp"/></div><div class="ba-row"><span class="ba-lbl">手機：</span><input id="ba_mobile" class="ba-inp mobile-hi"/></div><div class="ba-row"><span class="ba-lbl">三聯單號：</span><input id="ba_order" class="ba-inp"/></div></div></div>`;
       }
-      const source = Array.isArray(matches) && matches.length ? matches : db.sales;
+      const source = Array.isArray(matches) ? matches : (Array.isArray(baMatchedSales) ? baMatchedSales : db.sales);
       const cur = baMode === 'home' ? {} : (source[selIdx] || source[0] || {});
-      const rx = (cur.rxHistory && cur.rxHistory[baRxIdx]) || { R: emptyEye(), L: emptyEye() };
+      const mergedRx = baMode === 'home' ? [] : getMergedRxHistory(cur);
+      if (baRxIdx >= mergedRx.length) baRxIdx = 0;
+      const rx = mergedRx[baRxIdx] || { R: emptyEye(), L: emptyEye() };
+      const rxNav = mergedRx.length > 1
+        ? `<button class="tech-btn" style="height:15px;padding:0 4px;font-size:9px" onclick="baRxIdx=(baRxIdx-1+${mergedRx.length})%${mergedRx.length};renderWin(baMatchedSales||db.sales)">◀</button>${baRxIdx+1}/${mergedRx.length}<button class="tech-btn" style="height:15px;padding:0 4px;font-size:9px" onclick="baRxIdx=(baRxIdx+1)%${mergedRx.length};renderWin(baMatchedSales||db.sales)">▶</button>`
+        : `處方:${mergedRx.length ? 1 : 0}`;
       const eyeCells = (eye) => RX_FIELDS.map(k => `<td>${eye?.[k]||''}</td>`).join('');
       const headerHtml = `
         <div class="ba-panel"><div class="ba-grid">
-          <div class="ba-f"><label>電腦編號：</label><input value="${cur.cid||''}" readonly/></div><div class="ba-f"><label>姓名：</label><input value="${cur.name||''}" readonly/></div><div class="ba-f"><label>性別：</label><input value="${cur.gender?cur.gender+' 君':''}" readonly/></div><div class="ba-f"><label>出生日期：</label><input value="${cur.birth||''}" readonly/></div>
+          <div class="ba-f"><label>電腦編號：</label><input value="${cur.cid||''}" readonly/></div><div class="ba-f"><label>姓名：</label><input value="${cur.name||''}" readonly/></div><div class="ba-f"><label>性別：</label><input value="${cur.gender?formatGenderLabel(cur.gender):''}" readonly/></div><div class="ba-f"><label>出生日期：</label><input value="${cur.birth||''}" readonly/></div>
           <div class="ba-f"><label>電子郵件：</label><input value="${cur.email||''}" readonly/></div><div class="ba-f"><label>通訊地址：</label><input value="${cur.addr||''}" readonly/></div><div class="ba-f"><label>電話：</label><input value="${cur.phone||''}" readonly/></div><div class="ba-f"><label>手機：</label><input value="${cur.mobile||''}" readonly/></div>
           <div class="ba-f"><label>商圈：</label><input value="${cur.area||'ABCDEFGHIJKLMN'}" readonly/></div><div class="ba-f"><label>客戶編號：</label><input value="${cur.custCode||''}" readonly/></div><div class="ba-f"><label>貴賓卡號：</label><input value="${cur.vip||''}" readonly/></div><div class="ba-f"><label>點數餘額：</label><input value="${cur.points??''}" readonly/></div>
         </div><div class="ba-side-btns"><button class="tech-btn" onclick="alert('客戶圖檔（占位）')">客戶圖檔</button><button class="tech-btn" onclick="alert('管理呼叫（占位）')">管理呼叫</button><button class="tech-btn primary" onclick="openRecentModal()">最近查詢</button></div></div>
@@ -1190,7 +2934,7 @@
         return headerHtml + renderGrid(['銷貨日期','三聯單號','總金額','服','廠商','品牌','商品內容','R/L','度數','散光','角度','加度','定價','售價','備註'], ['72px','76px','62px','36px','56px','60px','175px','38px','52px','52px','44px','42px','52px','52px','55px'], sumRows);
       }
       return headerHtml + `
-        <div class="ba-rx-strip"><table class="rx-tbl"><thead><tr><th>處方: 1</th><th>SPH</th><th>CYL</th><th>AX</th><th>ADD</th><th>PRISM</th><th>PD</th><th>HI</th><th>VA</th><th>PD HIGH VA</th><th>利眼</th><th>BC</th><th>H/V</th><th>SIZE</th></tr></thead><tbody><tr><td><b>R</b></td>${eyeCells(rx.R)}</tr><tr><td><b>L</b></td>${eyeCells(rx.L)}</tr></tbody></table><div class="ba-status-box"><span>${cur.pickedUp?'已取件':'未取件'}</span><button class="tech-btn" style="height:18px;padding:0 5px" onclick="alert('聯單檔案（占位）')">聯單檔案</button></div></div>
+        <div class="ba-rx-strip"><table class="rx-tbl"><thead><tr><th>${rxNav}</th><th>SPH</th><th>CYL</th><th>AX</th><th>ADD</th><th>PRISM</th><th>PD</th><th>HI</th><th>VA</th><th>PD HIGH VA</th><th>利眼</th><th>BC</th><th>H/V</th><th>SIZE</th></tr></thead><tbody><tr><td><b>R</b></td>${eyeCells(rx.R)}</tr><tr><td><b>L</b></td>${eyeCells(rx.L)}</tr></tbody></table><div class="ba-status-box"><span>${cur.pickedUp?'已取件':'未取件'}</span><button class="tech-btn" style="height:18px;padding:0 5px" onclick="alert('聯單檔案（占位）')">聯單檔案</button></div></div>
         ${renderGrid(['服','廠商','品牌','商品內容','R/L','度數','散光','角度','加度','定價','售價','備註'], ['44px','62px','66px','190px','42px','58px','58px','48px','46px','54px','54px','60px'], baMode==='home'?[]:(cur.items||[]).map(it=>['☐ '+it.cat,it.vendor,it.brand,it.desc,it.rl,it.power,it.ratio,it.angle,it.add,it.listPrice,it.price,it.note]))}
         <div class="ba-bottom-summary"><div>合計：<b>${cur.total??''}</b><br/>折讓：<b>${cur.discount??''}</b><br/>總金額：<b>${cur.total??''}</b></div><div>承接人：<b>${cur.staff||''}</b> ${cur.optometrist||''}<br/>驗光人：<br/>已收金額：<b>${cur.paid??''}</b></div><div>贈片人：<b>${cur.gift||''}</b><br/>指導人：<br/>未收金額：<b>${cur.balance??''}</b><br/>預計取件日：<b>${cur.expectedPickup||''}</b>｜取件日期：<b>${cur.pickupDate||''}</b></div></div>`;
     }
@@ -1220,17 +2964,19 @@
       if (curView === 'B_A') {
         tabsBar.style.display = baMode === 'query' ? 'none' : 'flex';
         if (baMode !== 'query') {
-          tabsBar.innerHTML = `<button class="tab-btn ${baSubTab==='browse'?'active':''}" onclick="baSubTab='browse';renderWin(db.sales)">瀏覽</button><button class="tab-btn ${baSubTab==='tx'?'active':''}" onclick="baSubTab='tx';renderWin(db.sales)">交易資料</button><button class="tab-btn ${baSubTab==='summary'?'active':''}" onclick="baSubTab='summary';renderWin(db.sales)">交易總覽</button><button class="tab-btn ${baSubTab==='desc'?'active':''}" onclick="baSubTab='desc';renderWin(db.sales)">說明</button>`;
+          tabsBar.innerHTML = `<button class="tab-btn ${baSubTab==='browse'?'active':''}" onclick="baSubTab='browse';renderWin(baMatchedSales||db.sales)">瀏覽</button><button class="tab-btn ${baSubTab==='tx'?'active':''}" onclick="baSubTab='tx';renderWin(baMatchedSales||db.sales)">交易資料</button><button class="tab-btn ${baSubTab==='summary'?'active':''}" onclick="baSubTab='summary';renderWin(baMatchedSales||db.sales)">交易總覽</button><button class="tab-btn ${baSubTab==='desc'?'active':''}" onclick="baSubTab='desc';renderWin(baMatchedSales||db.sales)">說明</button>`;
         }
-        pBrowse.innerHTML = renderBAView(baMatches);
-        document.getElementById('posPill').textContent = baMode === 'query' ? '位置：-1/0' : `位置：0/${db.sales.length}`; return;
+        const activeSource = Array.isArray(baMatches) ? baMatches : (Array.isArray(baMatchedSales) ? baMatchedSales : db.sales);
+        pBrowse.innerHTML = renderBAView(activeSource);
+        document.getElementById('posPill').textContent = baMode === 'query' ? '位置：-1/0' : `位置：${activeSource.length ? selIdx+1 : 0}/${activeSource.length}`; return;
       }
 
       tabsBar.style.display = 'flex';
       tabsBar.innerHTML = `<button class="tab-btn ${curTab==='browse'?'active':''}" id="tBrowse" onclick="setTab('browse')">瀏覽</button><button class="tab-btn ${curTab==='detail'?'active':''}" id="tDetail" onclick="setTab('detail')">詳細資料</button><button class="tab-btn ${curTab==='desc'?'active':''}" id="tDesc" onclick="setTab('desc')">說明</button>`;
 
+      const perfSum = (db.perf || []).reduce((s, r) => s + Number(r[4] || r[8] || 0), 0);
       const viewMap = {
-        A_A: () => renderGrid(['進貨單號','廠商','日期','數量','金額','審核'], ['100px','100px','90px','60px','80px','60px'], db.purchases.map(r=>[r.orderNo,r.vendor,r.date,r.qty,r.amount,r.reviewed?'✓':''])),
+        A_A: renderAAView,
         A_B: () => renderABView(db.sales),
         A_C: () => renderGrid(['零售單號','日期','數量','總金額','已收','審核'], ['100px','90px','60px','80px','80px','60px'], db.retails.map(r=>[r.orderNo,r.date,r.qty,r.total,r.paid,r.reviewed?'✓':''])),
         A_D: () => renderADView(db.sales),
@@ -1260,21 +3006,36 @@
         F_A: renderFAView,
         F_B: () => renderGrid(['盤損單號','日期','商品條碼','狀態','說明'], ['105px','85px','115px','80px','320px'], []),
         L_A: renderLAView,
-        B_D: () => `<div class="formula-strip"><div>現金帳：(14280)+(9980)+(0)+(0)=(24260)｜刷卡帳：(3980)+(5300)+(0)+(0)=(9280)</div><div>現金+刷卡+抵扣：<span class="val">33540</span></div></div>` + renderGrid(['科目名稱','日期','單號','摘要','金額'], ['120px','85px','95px','400px','85px'], db.journal),
-        B_E: () => `<div class="formula-strip"><div>公司：01 職人眼鏡｜一般銷貨 件數：9 金額：35840</div><div>業績合計：<span class="val">35840</span></div></div>` + renderGrid(['銷售類別','銷售日期','姓名','單號','總金額','承件人','項次','商品內容','售價'], ['75px','75px','70px','85px','70px','65px','50px','240px','70px'], db.perf)
+        B_D: renderBDView,
+        B_E: () => `<div class="formula-strip"><div>公司：01 職人眼鏡｜一般銷貨 件數：${(db.perf||[]).length} 金額：${perfSum}</div><div>業績合計：<span class="val">${perfSum}</span></div></div>` + renderGrid(['銷售類別','銷售日期','姓名','單號','總金額','承件人','項次','商品內容','售價'], ['75px','75px','70px','85px','70px','65px','50px','240px','70px'], db.perf)
       };
 
       pBrowse.innerHTML = viewMap[curView]
         ? viewMap[curView]()
         : `<div style="padding:14px;border:1px solid var(--line-light);background:var(--paper)"><strong>${meta[1]}</strong> — 已納入選單。</div>`;
-      document.getElementById('posPill').textContent = (curView === 'A_B' && abNewDraft) ? '位置：0/1' : `位置：${db.sales.length ? selIdx+1 : 0}/${db.sales.length}`;
-      document.getElementById('resetBtn').textContent = (curView === 'A_B' && abNewDraft) ? '新增' : '查詢';
+      if (curView === 'A_B' && abNewDraft) {
+        document.getElementById('posPill').textContent = '位置：0/1';
+      } else if (curView === 'A_A' && aaNewDraft) {
+        document.getElementById('posPill').textContent = '位置：0/1';
+      } else if (curView === 'A_A') {
+        const aaLen = getAAFlatEntries().length;
+        document.getElementById('posPill').textContent = `位置：${aaLen ? selIdx + 1 : 0}/${aaLen}`;
+      } else if (curView === 'A_B' || curView === 'A_Z') {
+        const abLen = getFilteredSalesList().length;
+        document.getElementById('posPill').textContent = `位置：${abLen ? selIdx + 1 : 0}/${abLen}`;
+      } else if (curView === 'B_C') {
+        const bcLen = (db.barcodes || []).filter(b => !bcInStockOnly || b.inStock !== false).length;
+        document.getElementById('posPill').textContent = `位置：${bcLen ? Math.min(selIdx + 1, bcLen) : 0}/${bcLen}`;
+      } else {
+        document.getElementById('posPill').textContent = `位置：${db.sales.length ? selIdx+1 : 0}/${db.sales.length}`;
+      }
+      document.getElementById('resetBtn').textContent = ((curView === 'A_B' && abNewDraft) || (curView === 'A_A' && aaNewDraft)) ? '新增' : '查詢';
     }
 
     function exportAll() { const b = new Blob([JSON.stringify(db, null, 2)], { type:'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'artisan-erp-v2-backup.json'; a.click(); }
     function importAll(ev) { const f = ev.target.files?.[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { try { const d = JSON.parse(rd.result); for (const k of Object.keys(SEED)) if (Array.isArray(d[k])) db[k] = d[k]; saveDB('已匯入 JSON 備份。'); renderWin(); } catch { alert('JSON 格式錯誤'); } }; rd.readAsText(f); }
 
-    renderTopMenu(); renderSide(); renderWin();
+    renderTopMenu(); renderSide(); renderWin(); initLocalPiiCache();
   </script>
 </body>
 </html>
